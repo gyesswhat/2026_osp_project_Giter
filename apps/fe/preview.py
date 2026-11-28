@@ -423,8 +423,22 @@ auth_login.methods = ["GET", "POST"]
 auth_signup.methods = ["GET", "POST"]
 
 def my_manage():
-    product = _find_product("로지텍 K380 무선 키보드")
+    name = request.args.get("name")
+    product = _find_product(name) if name else None
+
+    if not product:
+        abort(404)
+
+    if request.method == "POST":
+        product = dict(product)
+        product["sale_status"] = request.form.get("sale_status")
+        product["price"] = request.form.get("price", "").replace(",", "")
+        product["description"] = request.form.get("description")
+
     return render_template("my/manage.html", product=product)
+
+
+my_manage.methods = ["GET", "POST"]
 
 
 def auction_end(name):

@@ -40,7 +40,7 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 | 구해요 제안 보내기 | POST | `/wanted/offer` | `wanted_offer` | (없음, 상세로 redirect) | 처리 (BE 구현, 상세 화면은 PR #67) |
 | 구해요 제안 고르기 | POST | `/wanted/pick` | `wanted_pick` | (없음, 상세로 redirect) | 처리 (BE 구현, 상세 화면은 PR #67) |
 | 마이페이지 | GET | `/my` | `my_index` | `my/index.html` | 예정 |
-| 내 상품 관리 | GET | `/my/manage` | `my_manage` | `my/manage.html` | 화면 |
+| 내 상품 관리 | GET, POST | `/my/manage` | `my_manage` | `my/manage.html` | 화면 |
 | 경매 상세 | GET | `/auction/detail/<path:name>` | `auction_detail` | `auction/detail.html` | 화면 |
 | 가격 제안 | POST | `/auction/bid` | `auction_bid` | (redirect) | BE 구현 |
 | 경매 마감 | GET | `/auction/end/<path:name>` | `auction_end` | `auction/end.html` | 예정 (BE 구현, 화면은 #32) |
@@ -93,6 +93,20 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 - 없는 상품이면 404, 자기 상품이면 flash 후 `product_detail`로 redirect
 - 처리 후 `product_detail`로 redirect + flash (`찜했어요.` / `찜을 취소했어요.`)
 - 상품 상세의 찜 버튼은 `<form method="post" action="{{ url_for('product_like') }}">` 안에 `<input type="hidden" name="name" value="{{ p.name }}">`를 넣어 보냅니다.
+
+### `my_manage` `/my/manage`
+- 로그인 필요. 본인이 등록한 상품만 관리할 수 있습니다 (BE 권한 검증).
+- GET 쿼리: `name`(관리할 상품명)
+- 템플릿에 넘길 값: `product`(dict)
+- 상품명이 전달되지 않거나 해당 상품이 없으면 404
+- POST: `name`(조회용), `sale_status`, `price`, `description`
+  - `sale_status`: `sale` | `hold` | `done`
+  - `price`: 쉼표가 있어도 됩니다.
+  - `name`: 상품 조회용으로만 사용하며 수정하지 않습니다.
+- 폼 action은 `url_for('my_manage', name=p.name)`입니다.
+- 미리보기에서는 POST로 전달된 변경 내용을 화면에 다시 표시합니다.
+- 실제 DB 저장 및 권한 검증은 BE에서 처리합니다.
+- 저장 성공 후 이동할 화면은 BE 담당자와 협의 예정입니다.
 
 ### `auction_detail` `/auction/detail/<path:name>`
 - 경매 상품이 아니거나 없는 상품이면 404
@@ -273,6 +287,7 @@ BE(`apps/be`)는 이 문서의 라우트 함수 이름과 경로를 그대로 �
 | 리뷰 등록 완료 | 상품 둘러보기, 리뷰 목록으로 | `product_list` `review_list` |
 | 구해요 목록 | 구해요 글쓰기, 글 카드(지금은 `id` 없이 호출, 상세 화면 연결 때 `id` 추가), 페이지 번호 | `wanted_new` `wanted_detail` `wanted_list` |
 | 구해요 글쓰기 | 폼, 취소 | `wanted_new` `wanted_list` |
+| 내 상품 관리 | 상품 페이지 보기, 변경 내용 저장(폼), 취소, 마이페이지로 | `product_detail(name)` `my_manage(name)` `my_index` |
 | 로그인 | 폼, 회원가입 | `auth_login` `auth_signup` |
 | 회원가입 | 폼, 로그인 | `auth_signup` `auth_login` |
 

@@ -8,8 +8,9 @@ BE 연동 예정:
 - price: 가격
 - description: 상세 설명
 
-현재는 화면 마크업 및 판매 상태 선택 UI만 구현한다.
-실제 저장 요청과 권한 검증은 BE 연동 시 반영한다.
+상품명은 조회용으로만 사용하며 수정할 수 없다.
+POST 폼으로 sale_status, price, description을 전달한다.
+실제 DB 저장 및 권한 검증은 BE 연동 시 반영한다.
 #}
 
 {% extends "base.html" %}
@@ -38,8 +39,9 @@ BE 연동 예정:
         가격과 설명을 고치거나 판매 상태를 바꿀 수 있어요.
     </p>
 
-    <form id="manageForm" class="panel mt-8 space-y-6 p-5 sm:p-8">
-
+    <form id="manageForm" method="post" action="{{ url_for('my_manage', name=p.name) }}"
+        class="panel mt-8 space-y-6 p-5 sm:p-8">
+        <input type="hidden" name="name" value="{{ p.name }}">
         {# 관리할 상품 정보 #}
         <div class="flex flex-wrap items-center gap-4 rounded bg-bg p-3">
 
@@ -91,13 +93,12 @@ BE 연동 예정:
             </p>
         </div>
 
-        {# 상품명 #}
-        {{ input(
-        'name',
-        '상품명',
-        value=p.name,
-        attrs={'maxlength': 40}
-        ) }}
+        {# 상품명 (수정 불가) #}
+        <div>
+            <label class="block text-sm font-semibold mb-2">상품명</label>
+            <input type="text" class="field w-full" value="{{ p.name }}" readonly>
+            <p class="help">상품명은 수정할 수 없어요.</p>
+        </div>
 
         {# 가격 #}
         {{ input(
@@ -129,7 +130,7 @@ BE 연동 예정:
             href=url_for('my_index')
             ) }}
 
-            {{ button('변경 내용 저장', type='button') }}
+            {{ button('변경 내용 저장', type='submit') }}
 
         </div>
 
