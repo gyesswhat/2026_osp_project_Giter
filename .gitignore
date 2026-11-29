@@ -3,9 +3,13 @@ venv/
 __pycache__/
 static/uploads/*
 !static/uploads/.gitkeep
+apps/fe/static/uploads/*
+!apps/fe/static/uploads/.gitkeep
+apps/be/demo/backup/
 .omc/
 *.pdf
 authentication/
 /docs/
 # macOS 폴더 설정 파일 (모든 폴더)
 .DS_Store
+.env

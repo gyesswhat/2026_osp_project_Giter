@@ -35,10 +35,10 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 | 로그아웃 | GET | `/logout` | `auth_logout` | (없음, 목록으로 redirect) | 미리보기 |
 | 채팅 | GET, POST | `/chat` | `chat_room` | `chat/room.html` | 화면 |
 | 구해요 목록 | GET | `/wanted` | `wanted_list` | `wanted/list.html` | 화면 |
-| 구해요 상세 | GET | `/wanted/detail/<id>` | `wanted_detail` | `wanted/detail.html` | 화면 (BE는 501 스텁) |
+| 구해요 상세 | GET | `/wanted/detail/<id>` | `wanted_detail` | `wanted/detail.html` | 화면 |
 | 구해요 글쓰기 | GET, POST | `/wanted/new` | `wanted_new` | `wanted/new.html` | 화면 |
-| 구해요 제안 보내기 | POST | `/wanted/offer` | `wanted_offer` | (없음, 상세로 redirect) | 처리 (BE 구현, 상세 화면은 PR #67) |
-| 구해요 제안 고르기 | POST | `/wanted/pick` | `wanted_pick` | (없음, 상세로 redirect) | 처리 (BE 구현, 상세 화면은 PR #67) |
+| 구해요 제안 보내기 | POST | `/wanted/offer` | `wanted_offer` | (없음, 상세로 redirect) | 처리 |
+| 구해요 제안 고르기 | POST | `/wanted/pick` | `wanted_pick` | (없음, 상세로 redirect) | 처리 |
 | 마이페이지 | GET | `/my` | `my_index` | `my/index.html` | 예정 |
 | 내 상품 관리 | GET | `/my/manage` | `my_manage` | `my/manage.html` | 예정 |
 | 경매 상세 | GET | `/auction/detail/<path:name>` | `auction_detail` | `auction/detail.html` | 화면 |
@@ -196,8 +196,8 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 - DB에 연결하지 못하면 빈 목록입니다.
 
 ### `wanted_detail` `/wanted/detail/<id>`
-- 로그인하지 않아도 볼 수 있습니다. 글이 없으면 404
-- 쿼리: `sort` low(낮은 가격순, 기본)·new(최신순). 제안은 BE가 이 순서로 정렬해서 넘깁니다
+- 로그인하지 않아도 볼 수 있습니다. 글이 없으면 404, id 형식이 틀리거나 DB에 연결하지 못해도 404
+- 쿼리: `sort` low(낮은 가격순, 기본)·new(최신순). 제안은 BE가 이 순서로 정렬해서 넘깁니다. low에서 같은 금액이면 최신 제안이 먼저입니다
 - 템플릿에 넘길 값 (`wanted/detail.html`)
   - `post`: `id, writer, name, category, budget, condition, due_date, places, description, img_path, state, picked_offer_id, offer_count, date`
     - `places`는 리스트, `picked_offer_id`는 고르기 전에 빈 문자열, `date`는 올린 날(예: `2026.11.26`)
@@ -219,7 +219,7 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
   - `budget`: 쉼표가 있어도 됩니다. 1원 이상 정수
   - `category`: 비어 있으면 `etc`로 저장합니다. `due_date`: `YYYY-MM-DD`, 오늘 포함 이후
   - `description`, `picture`(JPG·PNG, 5MB 이하)는 선택입니다. `writer`는 받지 않고 `session['id']`를 씁니다
-- 성공: flash `글을 올렸어요.` 후 `wanted_list`로 redirect (상세 화면을 연결하면 `wanted_detail(id)`로 바꿉니다)
+- 성공: flash `글을 올렸어요.` 후 `wanted_detail(id=새 글 id)`로 redirect
 - 실패: 같은 템플릿에 `form`(입력값 dict, `places`는 리스트), `errors`(필드별 메시지 dict)를 넘겨 400으로 다시 그림
   - `errors` 키: `name, category, budget, condition, due_date, places, picture`
 - DB에 연결하지 못하면 flash `지금은 글을 저장할 수 없어요.` 후 같은 화면을 다시 보여 줍니다 (사진도 저장하지 않음)
@@ -266,6 +266,27 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 - POST: `user_id, password, password_confirm, email, auth_code, phone`(선택)
 - 성공하면 `auth_login`으로 redirect
 - 실패: 같은 템플릿에 `form`(`user_id, email, phone`), `errors`(`user_id, password, password_confirm, email, general`)를 넘겨 400으로 다시 표시
+
+### `auth_send_code` `/signup/code`
+- POST: `email`
+- 성공:
+  - 인증 코드를 이메일로 발송하고 세션에 인증 정보(email, code_hash, expires_at, verified, attempts)를 저장한 뒤 성공 메시지를 200으로 반환
+  - 메일 설정(.env)이 없으면 메일을 보내지 않고 200과 함께 본문에 개발용 인증 코드를 메시지로 반환
+- 실패: 
+  - 이메일 형식이 올바르지 않거나 지원하는 학교 이메일(ewhain.net, ewha.ac.kr)이 아닌 경우 오류 메시지를 400으로 반환
+  - 이미 가입된 이메일인 경우 오류 메시지를 400으로 반환
+  - 인증 메일 발송 중 오류가 발생한 경우 오류 메시지를 500으로 반환
+
+### `auth_send_code` `/signup/verify`
+- POST: `email, auth_code`
+- 성공하면 입력한 인증 코드가 일치하는지 확인하고, 세션의 인증 상태를 verified=True로 변경한 뒤 성공 메시지를 200으로 반환
+- 실패: 
+  - 인증 코드 발급 이력이 없는 경우 오류 메시지를 400으로 반환
+  - 인증 요청한 이메일과 입력한 이메일이 일치하지 않는 경우 오류 메시지를 400으로 반환
+  - 인증 코드가 만료된 경우 세션의 인증 정보를 삭제하고 오류 메시지를 400으로 반환
+  - 인증 코드가 숫자 6자리가 아닌 경우 오류 메시지를 400으로 반환
+  - 입력한 인증 코드가 발급된 인증 코드와 일치하지 않는 경우 시도 횟수를 1회 증가시키고 오류 메시지를 400으로 반환
+  - 인증 코드 입력에 5회 실패한 경우 세션의 인증 정보를 삭제하고 재발급을 요청하는 오류 메시지를 400으로 반환
 
 ### `auth_logout` `/logout`
 - `session`에서 `id`를 지우고 `product_list`로 redirect
