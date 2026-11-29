@@ -42,9 +42,11 @@ python demo/seed.py
 
 날짜는 `data.json`에 상대값(`days_ago`, `started_days_ago`, `due_in_days`)으로 적고 실행 시점 기준으로 계산한다. 그래서 언제 실행해도 진행 중인 경매는 진행 중이고, 마감된 경매는 마감 후 48시간 이내(`DECIDE_HOURS`)이다.
 
+실행 후 시간이 지나면 상태가 바뀐다. 마감된 경매는 42시간 뒤 자동 거절되고, 진행 중인 경매는 약 3.3일 뒤 마감된다. 리허설과 발표는 시작 직전에 다시 실행한다.
+
 # 3. 사진 출처
 
-`demo/photos/`의 파일은 실행할 때 업로드 폴더로 복사하고, `data.json`의 상품 `img_path`가 파일명을 가리킨다. 사진은 가로 1000px로 받았고(2026-11-27), 두 라이선스 모두 출처 표기 없이 사용과 수정을 허용한다. 사진을 바꾸면 아래 표도 고친다.
+`demo/photos/`의 파일은 실행할 때 업로드 폴더로 복사하고, `data.json`의 상품 `img_path`가 파일명을 가리킨다. 사진은 가로 1000px로 받았고(2026-11-27), Pexels License와 Unsplash License는 출처 표기 없이 사용과 수정을 허용한다. 팀원이 직접 촬영한 사진은 가로 1000px로 줄이고 촬영 정보(EXIF)를 삭제했다. 사진을 바꾸면 아래 표도 고친다.
 
 | 파일 | 상품 | 출처 URL | 라이선스 |
 | --- | --- | --- | --- |
@@ -52,9 +54,9 @@ python demo/seed.py
 | `keyboard.jpg` | 로지텍 K380 블루투스 키보드 다크그레이 | https://www.pexels.com/photo/close-up-of-wireless-keyboard-19686530/ | Pexels License |
 | `mini-fridge.jpg` | 기숙사에서 쓰던 미니 냉장고 팝니다 | https://unsplash.com/photos/open-black-compact-refrigerator-filled-with-soda-bottles-3h7jbWXhpgM | Unsplash License |
 | `calculator.jpg` | 카시오 fx-991ES 공학용 계산기 케이스 포함 | https://www.pexels.com/photo/close-up-of-a-calculator-12174065/ | Pexels License |
-| `varsity-jacket.jpg` | 이화여대 과잠 M 사이즈 세탁 완료 | https://www.pexels.com/photo/letterman-jacket-hanging-on-outdoor-volleyball-net-32483244/ | Pexels License |
+| `varsity-jacket.jpg` | 이화여대 과잠 M 사이즈 세탁 완료 | 팀원이 직접 촬영 (2026-11-29) | 팀 소유 |
 | `kettle.jpg` | 전기포트 1L 자취방 정리 | https://www.pexels.com/photo/electric-glass-kettle-with-water-10965749/ | Pexels License |
-| `workbook.jpg` | 토익 LC 1000제 문제집 해설집 포함 | https://www.pexels.com/photo/hardbound-books-on-brown-wooden-table-4069089/ | Pexels License |
+| `workbook.jpg` | 해커스 토익 READING, LISTENING 문제집 2권 | 팀원이 직접 촬영 (2026-11-29) | 팀 소유 |
 | `book-stand.jpg` | 접이식 독서대 거의 새것 | https://www.pexels.com/photo/book-on-wooden-book-stand-11587145/ | Pexels License |
 | `ipad.jpg` | 아이패드 에어5 64GB 와이파이 스페이스그레이 | https://www.pexels.com/photo/close-up-shot-of-an-ipad-6849081/ | Pexels License |
 | `airpods.jpg` | 에어팟 2세대 유선충전 중고 | https://www.pexels.com/photo/close-up-photo-of-airpods-3921817/ | Pexels License |

@@ -93,14 +93,14 @@
     {
       "days_ago": 25,
       "product": {
-        "name": "토익 LC 1000제 문제집 해설집 포함",
+        "name": "해커스 토익 READING, LISTENING 문제집 2권",
         "img_path": "workbook.jpg",
         "seller": "apple_ewha",
         "kind": "fixed",
         "price": 6000,
         "address": "중앙도서관",
         "status": "중",
-        "description": "1회독 한 문제집입니다. 해설집이 같이 있어요.",
+        "description": "1회독 한 문제집 두 권입니다. RC, LC를 같이 드려요.",
         "sale_status": "done"
       }
     },
@@ -175,11 +175,11 @@
       "days_ago": 6
     },
     {
-      "product_name": "토익 LC 1000제 문제집 해설집 포함",
+      "product_name": "해커스 토익 READING, LISTENING 문제집 2권",
       "reviewer": "kimewha07",
       "rating": 4,
       "title": "필기가 거의 없어요",
-      "content": "문제집 상태가 깨끗하고 해설집도 받았어요. 답장이 조금 늦었지만 거래는 편했어요.",
+      "content": "문제집 두 권 모두 상태가 깨끗해요. 답장이 조금 늦었지만 거래는 편했어요.",
       "days_ago": 18
     },
     {
