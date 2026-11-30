@@ -39,7 +39,7 @@ def insert_user(user_id, pw_hash, email, phone=None):
         "pw_hash": pw_hash,
         "email": email,
         "phone": phone,
-        "created_at": datetime.now().astimezone().isoformat()
+        "created_at": datetime.now().astimezone().isoformat(timespec="seconds")
     }
 
     db.child("users").child(user_id).set(user_info)

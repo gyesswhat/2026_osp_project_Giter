@@ -4,7 +4,6 @@
 순서: 백업, 삭제 확인(yes), 8개 노드 삭제, data.json 저장, 사진 복사
 """
 
-import hashlib
 import json
 import shutil
 import sys
@@ -20,7 +19,7 @@ sys.path.insert(0, BE_DIR)
 
 from core import db  # noqa: E402
 from routes.auction import save_bid  # noqa: E402
-from routes.auth import insert_user  # noqa: E402
+from routes.auth import hash_password, insert_user  # noqa: E402
 from routes.product import (  # noqa: E402
     UPLOAD_DIR,
     get_auction,
@@ -99,13 +98,8 @@ def seed(data):
 
 def seed_users(users):
     for user in users:
-        pw_hash = get_pw_hash(user["password"])
+        pw_hash = hash_password(user["password"])
         insert_user(user["id"], pw_hash, user["email"])
-
-
-def get_pw_hash(password):
-    """routes/auth.py의 로그인과 같은 해시이다 (SHA-256, schema.dbml users.pw_hash)"""
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
 
 def seed_products(items, now, likes):
