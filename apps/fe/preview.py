@@ -422,6 +422,25 @@ def auth_signup():
 auth_login.methods = ["GET", "POST"]
 auth_signup.methods = ["GET", "POST"]
 
+def my_manage():
+    name = request.args.get("name")
+    product = _find_product(name) if name else None
+
+    if not product:
+        abort(404)
+
+    if request.method == "POST":
+        product = dict(product)
+        product["sale_status"] = request.form.get("sale_status")
+        product["price"] = request.form.get("price", "").replace(",", "")
+        product["description"] = request.form.get("description")
+
+    return render_template("my/manage.html", product=product)
+
+
+my_manage.methods = ["GET", "POST"]
+
+
 def auction_end(name):
     """상품별 경매 마감 화면 미리보기 (실제 DB 저장 없음)"""
     product = _find_product(name)
@@ -689,6 +708,7 @@ CUSTOM_VIEWS = {
     "review_detail": review_detail,
     "auth_login": auth_login,
     "auth_signup": auth_signup,
+    "my_manage": my_manage,
     "auction_end": auction_end,
     "chat_room": chat_room,
 }
