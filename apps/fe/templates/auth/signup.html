@@ -6,7 +6,8 @@
 {% set err = errors or {} %}
 {# 메일 인증을 끝낸 뒤 다른 오류로 폼을 다시 표시할 때 인증 완료 상태를 유지한다. #}
 {% set verification = session.get('email_verification') or {} %}
-{% set verified = verification.verified and verification.email == f.email %}
+{# 인증이 만료되어 BE가 err.auth_code를 넘긴 경우에는 다시 인증할 수 있게 완료 상태로 두지 않는다. #}
+{% set verified = verification.verified and verification.email == f.email and not err.auth_code %}
 
 {% block title %}회원가입 | BoughtIT{% endblock %}
 {% block head %}
