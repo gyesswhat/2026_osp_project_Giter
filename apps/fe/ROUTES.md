@@ -40,7 +40,7 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 | 구해요 제안 보내기 | POST | `/wanted/offer` | `wanted_offer` | (없음, 상세로 redirect) | 처리 |
 | 구해요 제안 고르기 | POST | `/wanted/pick` | `wanted_pick` | (없음, 상세로 redirect) | 처리 |
 | 마이페이지 | GET | `/my` | `my_index` | `my/index.html` | 예정 |
-| 내 상품 관리 | GET | `/my/manage` | `my_manage` | `my/manage.html` | 예정 |
+| 내 상품 관리 | GET, POST | `/my/manage` | `my_manage` | `my/manage.html` | 화면 |
 | 경매 상세 | GET | `/auction/detail/<path:name>` | `auction_detail` | `auction/detail.html` | 화면 |
 | 가격 제안 | POST | `/auction/bid` | `auction_bid` | (redirect) | BE 구현 |
 | 경매 마감 | GET | `/auction/end/<path:name>` | `auction_end` | `auction/end.html` | 예정 (BE 구현, 화면은 #32) |
@@ -94,6 +94,19 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 - 처리 후 `product_detail`로 redirect + flash (`찜했어요.` / `찜을 취소했어요.`)
 - 상품 상세의 찜 버튼은 `<form method="post" action="{{ url_for('product_like') }}">` 안에 `<input type="hidden" name="name" value="{{ p.name }}">`를 넣어 보냅니다.
 
+### `my_manage` `/my/manage`
+- 로그인 필요. 본인이 등록한 상품만 관리할 수 있습니다 (BE 권한 검증).
+- GET 쿼리: `name`(관리할 상품명)
+- 템플릿에 넘길 값: `product`(dict)
+- 상품명이 전달되지 않거나 해당 상품이 없으면 404
+- POST: `name`(조회용), `sale_status`, `price`, `description`
+  - `sale_status`: `sale` | `hold` | `done`
+  - `price`: 쉼표가 있어도 됩니다.
+  - `name`: 상품 조회용으로만 사용하며 수정하지 않습니다.
+- 폼 action은 `url_for('my_manage', name=p.name)`입니다.
+- 미리보기에서는 POST로 전달된 변경 내용을 화면에 다시 표시합니다.
+- 실제 DB 저장 및 권한 검증은 BE에서 처리합니다.
+- 저장 성공 후 마이페이지의 내 상품 탭(`my_index`, `tab='product'`)으로 redirect합니다.
 ### `auction_detail` `/auction/detail/<path:name>`
 - 경매 상품이 아니거나 없는 상품이면 404
 - 템플릿에 넘길 값
@@ -265,7 +278,10 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 ### `auth_signup` `/signup`
 - POST: `user_id, password, password_confirm, email, auth_code, phone`(선택)
 - 성공하면 `auth_login`으로 redirect
-- 실패: 같은 템플릿에 `form`(`user_id, email, phone`), `errors`(`user_id, password, password_confirm, email, general`)를 넘겨 400으로 다시 표시
+- 실패: 같은 템플릿에 `form`(`user_id, email, phone`), `errors`(`user_id, password, password_confirm, email, auth_code, general`)를 넘겨 400으로 다시 표시
+- 메일 인증: `static/js/auth.js`가 '인증 요청'은 `auth_send_code`(`POST /signup/code`, 필드 `email`), '코드 확인'은 `auth_verify_code`(`POST /signup/verify`, 필드 `email, auth_code`)로 보내고, 응답 본문(안내 문구)을 그대로 표시합니다. 응답이 200이 아니면 오류로 표시합니다
+- 인증을 끝낸 뒤 다른 오류로 다시 표시할 때는 템플릿이 `session['email_verification']`의 `verified, email`을 읽어 인증 완료 상태를 유지합니다
+- 아이디 중복 확인 버튼은 없습니다. 가입하기를 누르면 `errors.user_id`로 표시합니다
 
 ### `auth_send_code` `/signup/code`
 - POST: `email`
@@ -277,7 +293,7 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
   - 이미 가입된 이메일인 경우 오류 메시지를 400으로 반환
   - 인증 메일 발송 중 오류가 발생한 경우 오류 메시지를 500으로 반환
 
-### `auth_send_code` `/signup/verify`
+### `auth_verify_code` `/signup/verify`
 - POST: `email, auth_code`
 - 성공하면 입력한 인증 코드가 일치하는지 확인하고, 세션의 인증 상태를 verified=True로 변경한 뒤 성공 메시지를 200으로 반환
 - 실패: 
@@ -327,7 +343,7 @@ BE(`apps/be`)는 이 문서의 라우트 함수 이름과 경로를 그대로 �
 | 로그인·회원가입 | `user_id`, `password` | 같은 이름으로 받음 (예전 `id`, `pw`) | 맞춤 |
 | 회원가입 | `nickname` 없음 | `nickname`을 받지 않음 | 맞춤 |
 | 회원가입 | `email`, `phone` | 저장함 | 맞춤 |
-| 회원가입 | `auth_code` | 아직 확인하지 않음 (BE TODO) | BE 작업 남음 |
+| 회원가입 | `auth_code` | 메일 인증을 끝낸 세션인지 확인함 | 맞춤 |
 | 상품 등록 | `description` | 저장함 | 맞춤 |
 | 상품 등록 | `email` 없음 | `email`을 받지 않음 | 맞춤 |
 | 상품 등록 | `seller` | 받지 않고 `session['id']`를 씀. 로그인해야 등록 화면에 들어갈 수 있어 FE 칸은 읽기 전용으로 보임 | 맞춤 |
@@ -352,6 +368,7 @@ BE(`apps/be`)는 이 문서의 라우트 함수 이름과 경로를 그대로 �
 | 구해요 목록 | 구해요 글쓰기, 분류 칩(`?category=`), 글 카드, 페이지 번호 | `wanted_new` `wanted_list` `wanted_detail(id)` |
 | 구해요 상세 | 목록으로, 정렬 칩(`?sort=`), 제안 보내기 폼, 제안 고르기 폼 | `wanted_list` `wanted_detail(id)` `wanted_offer` `wanted_pick` |
 | 구해요 글쓰기 | 폼, 취소 | `wanted_new` `wanted_list` |
+| 내 상품 관리 | 상품 페이지 보기, 변경 내용 저장(폼), 취소, 마이페이지로 | `product_detail(name)` `my_manage(name)` `my_index` |
 | 로그인 | 폼, 회원가입 | `auth_login` `auth_signup` |
 | 회원가입 | 폼, 로그인 | `auth_signup` `auth_login` |
 | 채팅 | 채팅방 선택, 메시지 전송 폼 | `chat_room` |
