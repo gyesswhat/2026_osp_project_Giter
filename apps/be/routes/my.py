@@ -22,14 +22,15 @@ def my_index():
 
     user = db.child("users").child(user_id).get().val()
     
+    if not isinstance(user, dict):
+        flash("사용자 정보를 찾을 수 없어요.", "error")
+        return redirect(url_for("auth_login"))
+
     user = {
         "id": user_id,
         "email": user.get("email", "")
     }
 
-    if not isinstance(user, dict):
-        flash("사용자 정보를 찾을 수 없어요.", "error")
-        return redirect(url_for("auth_login"))
 
     # 약속 상품 조회
     all_reservations = db.child('reservations').get().val() or {}
