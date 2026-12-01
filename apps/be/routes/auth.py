@@ -14,6 +14,12 @@ def get_user(user_id):
     return db.child("users").child(user_id).get().val()
 
 
+def hash_password(password):
+    return hashlib.sha256(
+        password.encode("utf-8")
+    ).hexdigest()
+
+
 def user_duplicate_check(user_id):
     return get_user(user_id) is not None
 
@@ -33,7 +39,7 @@ def insert_user(user_id, pw_hash, email, phone=None):
         "pw_hash": pw_hash,
         "email": email,
         "phone": phone,
-        "created_at": datetime.now(timezone.utc).isoformat()
+        "created_at": datetime.now().astimezone().isoformat(timespec="seconds")
     }
 
     db.child("users").child(user_id).set(user_info)
@@ -246,9 +252,7 @@ def auth_login():
             flash("아이디 또는 비밀번호가 맞지 않아요.", "error")
             return render_template("auth/login.html"), 401
 
-        pw_hash = hashlib.sha256(
-            password.encode("utf-8")
-            ).hexdigest()
+        pw_hash = hash_password(password)
 
         if user.get("pw_hash") == pw_hash:
             session["id"] = user_id
@@ -294,9 +298,7 @@ def auth_signup():
                 errors=errors
             ), 400
 
-        pw_hash = hashlib.sha256(
-            password.encode("utf-8")
-        ).hexdigest()
+        pw_hash = hash_password(password)
         
         try:
             insert_user(user_id, pw_hash, email, phone)
