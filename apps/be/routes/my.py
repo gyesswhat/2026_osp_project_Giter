@@ -1,7 +1,4 @@
-"""마이 라우트: my_index, my_manage
-
-헤더 탭이 url_for('my_index')을 호출하므로 501을 반환하는 스텁을 등록한다. 구현할 때 교체한다.
-"""
+"""마이 라우트: my_index, my_manage"""
 
 from flask import flash, redirect, render_template, request, session, url_for, abort
 
@@ -171,5 +168,3 @@ def my_manage():
 
     flash('수정했어요.')
     return redirect(url_for('my_index', tab='mine'))
-
-#TODO: product_reserve: 약속 신청 DB 저장
