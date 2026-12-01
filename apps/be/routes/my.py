@@ -5,27 +5,34 @@
 
 from flask import flash, redirect, render_template, request, session, url_for, abort
 
-from core import app, db
+from core import app, db, to_int
+
+from routes.product import load_products, product_key, get_product, update_product
+from routes.wanted import load_wanted
 
 
 @app.route("/my")
 def my_index():
-    if 'id' not in session:
+    user_id = session.get("id")
+
+    if user_id is None:
         flash('로그인이 필요해요.', 'error')
         return redirect(url_for('auth_login'))
 
-    user_id = session['id']
-
-    tab = request.args.get('tab', 'reservation')
-
-    if tab not in ['reservation', 'product', 'like']:
-        tab = 'reservation'
-
-    user = db.child('users').child(user_id).get().val()
-
-    if not user:
+    if db is None:
         flash('사용자 정보를 찾을 수 없어요.', 'error')
         return redirect(url_for('auth_login'))
+
+    user = db.child("users").child(user_id).get().val()
+    
+    user = {
+        "id": user_id,
+        "email": user.get("email", "")
+    }
+
+    if not isinstance(user, dict):
+        flash("사용자 정보를 찾을 수 없어요.", "error")
+        return redirect(url_for("auth_login"))
 
     # 약속 상품 조회
     all_reservations = db.child('reservations').get().val() or {}
@@ -52,72 +59,52 @@ def my_index():
         'received': received_reservations
     }
 
-    # 전체 상품 조회 후 내가 등록한 상품만 필터링
-    all_products = db.child('products').get().val() or {}
+    # 내 상품 조회
+    all_products = load_products()
 
-    products = []
-
-    for product_name, product in all_products.items():
-        if not isinstance(product, dict):
-            continue
-
-        if product.get('seller') == user_id:
-            product['name'] = product_name
-            products.append(product)
+    my_products = [p for p in all_products if p.get("seller") == user_id]
 
     # 내가 작성한 구해요 게시글 조회
-    all_wanted = db.child('wanted').get().val() or {}
+    all_wanted = load_wanted()
 
-    my_wanted = []
-
-    for wanted_id, wanted in all_wanted.items():
-        if not isinstance(wanted, dict):
-            continue
-
-        if wanted.get('writer') == user_id:
-            wanted['id'] = wanted_id
-
-            wanted['offers'] = wanted.get('offer_count', 0)
-
-            my_wanted.append(wanted)
+    my_wanted = [p for p in all_wanted if p.get("writer") == user_id]
 
     # 내가 찜한 상품 조회
-    my_likes = db.child('likes').child(user_id).get().val() or {}
+    likes = db.child("likes").child(user_id).get().val() or {}
 
-    likes = []
+    my_likes = [p for p in all_products if product_key(p["name"]) in likes]
 
-    for product_name in my_likes.keys():
-        product = all_products.get(product_name)
-
-        if not isinstance(product, dict):
-            continue
-
-        product['name'] = product_name
-        
-        likes.append(product)
 
     deals = reservations['sent'] + reservations['received']
 
     return render_template(
         'my/index.html',
         user=user,
-        tab=tab,
         deals=deals,
-        my_products=products,
+        my_products=my_products,
         my_wanted=my_wanted,
-        liked_products=likes
+        liked_products=my_likes
     )
 
-# TODO: /my/manage FE 완료 후 재점검 필요
-@app.route('/my/manage/<name>')
-def my_manage(name):
-    if 'id' not in session:
-        flash('로그인이 필요합니다.', 'error')
+
+@app.route('/my/manage', methods=['GET', 'POST'])
+def my_manage():
+    user_id = session.get('id')
+
+    if user_id is None:
+        flash('로그인이 필요해요.', 'error')
         return redirect(url_for('auth_login'))
 
-    user_id = session['id']
+    if db is None:
+        flash('상품 정보를 불러올 수 없어요.', 'error')
+        return redirect(url_for('my_index'))
 
-    product = db.child('products').child(name).get().val()
+    name = request.args.get('name', '').strip()
+
+    if not name:
+        abort(404)
+
+    product = get_product(name)
 
     if not product:
         abort(404)
@@ -125,11 +112,64 @@ def my_manage(name):
     if product.get('seller') != user_id:
         abort(403)
 
-    product['name'] = name
+    if request.method == 'GET':
+        return render_template(
+            'my/manage.html',
+            product=product,
+            form={},
+            errors={}
+        )
 
-    return render_template(
-        'my/manage.html',
-        product=product
-    )
+    form = request.form.to_dict()
 
-# TODO: /my/manage FE 완료 후 내 상품 수정 route 추가하기
+    sale_status = form.get('sale_status', '')
+    price_value = form.get('price', '').replace(',', '').strip()
+    description = form.get('description', '').strip()
+
+    errors = {}
+
+    if sale_status not in ('sale', 'hold', 'done'):
+        errors['sale_status'] = '올바른 판매 상태를 선택해 주세요.'
+
+    if not description:
+        errors['description'] = '상세 설명을 입력해 주세요.'
+
+    # 일반 상품(fixed)만 가격 검증
+    price = None
+
+    if product.get('kind') == 'fixed':
+        price = to_int(price_value)
+
+        if price is None or price <= 0:
+            errors['price'] = '가격은 0보다 큰 정수로 입력해 주세요.'
+
+    # 검증 실패 시 입력값을 유지하여 다시 표시
+    if errors:
+        product['sale_status'] = sale_status
+        product['description'] = description
+
+        if product.get('kind') == 'fixed':
+            product['price'] = price_value
+
+        return render_template(
+            'my/manage.html',
+            product=product,
+            form=form,
+            errors=errors
+        ), 400
+
+    changes = {
+        'sale_status': sale_status,
+        'description': description
+    }
+
+    # 일반 상품만 가격 수정
+    if product.get('kind') == 'fixed':
+        changes['price'] = price
+
+    update_product(name, changes)
+
+    flash('수정했어요.')
+    return redirect(url_for('my_index', tab='mine'))
+
+#TODO: product_reserve: 약속 신청 DB 저장
