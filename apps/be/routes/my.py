@@ -175,7 +175,7 @@ def my_manage():
 
 @app.route("/reservation/decide", methods=["POST"])
 def reservation_decide():
-    """예약 수락, 거절, 거래 완료 처리"""
+    """예약 수락, 거절 완료 처리"""
 
     user_id = session.get("id")
 
@@ -193,11 +193,13 @@ def reservation_decide():
     if not reservation_id:
         abort(400)
 
-    if decision not in ("accepted", "rejected", "done"):
+    if decision not in ("accepted", "rejected"):
         abort(400)
 
-    reservation_ref = db.child("reservations").child(reservation_id)
-    reservation = reservation_ref.get().val()
+    reservation = db.child("reservations").child(reservation_id).get().val()
+
+    print("예약 ID:", reservation_id)
+    print("조회된 예약 정보:", reservation)
 
     if not isinstance(reservation, dict):
         abort(404)
@@ -217,7 +219,7 @@ def reservation_decide():
                 flash("대기 중인 예약만 수락할 수 있어요.", "error")
                 return redirect(url_for("my_index", tab="deals"))
 
-            reservation_ref.update({
+            db.child("reservations").child(reservation_id).update({
                 "state": "confirmed",
                 "decided_at": now
             })
@@ -253,33 +255,12 @@ def reservation_decide():
                 flash("대기 중인 예약만 거절할 수 있어요.", "error")
                 return redirect(url_for("my_index", tab="deals"))
 
-            reservation_ref.update({
+            db.child("reservations").child(reservation_id).update({
                 "state": "rejected",
                 "decided_at": now
             })
 
             flash("예약을 거절했어요.", "success")
-
-        # 거래 완료
-        elif decision == "done":
-            if current_state != "confirmed":
-                flash("확정된 예약만 거래 완료 처리할 수 있어요.", "error")
-                return redirect(url_for("my_index", tab="deals"))
-
-            reservation_ref.update({
-                "state": "done",
-                "decided_at": now
-            })
-
-            # 상품 판매 상태를 거래 완료로 변경
-            if product_name:
-                db.child("products").child(
-                    product_key(product_name)
-                ).update({
-                    "sale_status": "done"
-                })
-
-            flash("거래가 완료되었어요.", "success")
 
     except Exception as e:
         print(f"[reservation_decide] 오류: {e}")
