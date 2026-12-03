@@ -4,6 +4,8 @@ from flask import flash, redirect, render_template, request, session, url_for, a
 
 from core import app, db, to_int
 
+from datetime import datetime
+
 from routes.product import load_products, product_key, get_product, update_product
 from routes.wanted import load_wanted
 
@@ -169,3 +171,118 @@ def my_manage():
 
     flash('수정했어요.')
     return redirect(url_for('my_index', tab='mine'))
+
+
+@app.route("/reservation/decide", methods=["POST"])
+def reservation_decide():
+    """예약 수락, 거절, 거래 완료 처리"""
+
+    user_id = session.get("id")
+
+    if user_id is None:
+        flash("로그인이 필요해요.", "error")
+        return redirect(url_for("auth_login"))
+
+    if db is None:
+        flash("예약 정보를 불러올 수 없어요.", "error")
+        return redirect(url_for("my_index", tab="deals"))
+
+    reservation_id = request.form.get("reservation_id")
+    decision = request.form.get("decision")
+
+    if not reservation_id:
+        abort(400)
+
+    if decision not in ("accepted", "rejected", "done"):
+        abort(400)
+
+    reservation_ref = db.child("reservations").child(reservation_id)
+    reservation = reservation_ref.get().val()
+
+    if not isinstance(reservation, dict):
+        abort(404)
+
+    if reservation.get("seller") != user_id:
+        abort(403)
+
+    current_state = reservation.get("state")
+    product_name = reservation.get("product_name")
+
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+
+    try:
+        # 예약 수락
+        if decision == "accepted":
+            if current_state != "pending":
+                flash("대기 중인 예약만 수락할 수 있어요.", "error")
+                return redirect(url_for("my_index", tab="deals"))
+
+            reservation_ref.update({
+                "state": "confirmed",
+                "decided_at": now
+            })
+
+            if product_name:
+                db.child("products").child(
+                    product_key(product_name)
+                ).update({
+                    "sale_status": "hold"
+                })
+
+            # 같은 상품의 다른 대기중 예약은 거절
+            if product_name:
+                all_reservations = db.child("reservations").get().val() or {}
+
+                for other_id, other in all_reservations.items():
+                    if (
+                        other_id != reservation_id
+                        and isinstance(other, dict)
+                        and other.get("product_name") == product_name
+                        and other.get("state") == "pending"
+                    ):
+                        db.child("reservations").child(other_id).update({
+                            "state": "rejected",
+                            "decided_at": now
+                        })
+
+            flash("예약을 수락했어요.", "success")
+
+        # 예약 거절
+        elif decision == "rejected":
+            if current_state != "pending":
+                flash("대기 중인 예약만 거절할 수 있어요.", "error")
+                return redirect(url_for("my_index", tab="deals"))
+
+            reservation_ref.update({
+                "state": "rejected",
+                "decided_at": now
+            })
+
+            flash("예약을 거절했어요.", "success")
+
+        # 거래 완료
+        elif decision == "done":
+            if current_state != "confirmed":
+                flash("확정된 예약만 거래 완료 처리할 수 있어요.", "error")
+                return redirect(url_for("my_index", tab="deals"))
+
+            reservation_ref.update({
+                "state": "done",
+                "decided_at": now
+            })
+
+            # 상품 판매 상태를 거래 완료로 변경
+            if product_name:
+                db.child("products").child(
+                    product_key(product_name)
+                ).update({
+                    "sale_status": "done"
+                })
+
+            flash("거래가 완료되었어요.", "success")
+
+    except Exception as e:
+        print(f"[reservation_decide] 오류: {e}")
+        flash("예약 상태 변경 중 오류가 발생했어요.", "error")
+
+    return redirect(url_for("my_index", tab="deals"))

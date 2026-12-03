@@ -95,19 +95,92 @@ def product_new():
 
 @app.route("/product/reserve", methods=["POST"])
 def product_reserve():
-    """약속 신청. 폼: name, place, slot → 상세로 redirect"""
-    product = find_product(request.form.get("name", ""))
+    """약속 신청. 폼: name → 상세로 redirect"""
+
+    name = (request.form.get("name") or "").strip()
+    product = get_stored_product(name)
+
     if product is None:
         abort(404)
-    places = product.get("places") or [{"building": product.get("address", ""), "detail": ""}]
-    slots = product.get("slots") or []
-    place, slot = to_int(request.form.get("place")), to_int(request.form.get("slot"))
-    if place is None or slot is None or not (0 <= place < len(places)) or not (0 <= slot < len(slots)):
-        flash("장소와 시간을 하나씩 골라 주세요.", "error")
-    else:
-        where = " ".join(v for v in (places[place]["building"], places[place].get("detail")) if v)
-        flash(f"{where}, {slots[slot]}에 약속을 신청했어요.")
-    return redirect(url_for("product_detail", name=product["name"]))
+
+    buyer = session.get("id")
+
+    if buyer is None:
+        flash("약속을 신청하려면 로그인해 주세요.", "error")
+        return redirect(url_for("auth_login"))
+
+    seller = product.get("seller")
+
+    if seller == buyer:
+        flash("본인의 상품에는 약속을 신청할 수 없어요.", "error")
+        return redirect(url_for("product_detail", name=name))
+
+    if product.get("sale_status") in ("hold", "done"):
+        flash("현재 약속을 신청할 수 없는 상품이에요.", "error")
+        return redirect(url_for("product_detail", name=name))
+
+    if db is None:
+        flash("데이터베이스에 연결할 수 없어요.", "error")
+        return redirect(url_for("product_detail", name=name))
+
+    place = product.get("address")
+
+    if not place:
+        flash("상품의 거래 장소 정보가 없어요.", "error")
+        return redirect(url_for("product_detail", name=name))
+
+
+    try:
+        from routes.chat import get_or_create_product_chat_room
+
+        now = datetime.now().astimezone().isoformat(timespec="seconds")
+
+        # 기존 채팅방 조회 또는 생성
+        room_id = get_or_create_product_chat_room(
+            product_name=name,
+            seller=seller,
+            buyer=buyer,
+            now=now,
+        )
+
+        # 기존 pending 예약 확인
+        reservations = db.child("reservations").get().val() or {}
+
+        for reservation in reservations.values():
+            if not isinstance(reservation, dict):
+                continue
+
+            if (
+                reservation.get("product_name") == name
+                and reservation.get("buyer") == buyer
+                and reservation.get("state") == "pending"
+            ):
+                flash("이미 약속 신청한 상품이에요. 기존 채팅방으로 이동합니다.", "info")
+                return redirect(url_for("chat_room", room_id=room_id))
+
+        # 예약 저장
+        reservation = {
+            "product_name": name,
+            "seller": seller,
+            "buyer": buyer,
+            "source": "reserve",
+            "place": place,
+            "meet_at": None,
+            "price": product.get("price"),
+            "state": "pending",
+            "created_at": now,
+            "decided_at": None,
+        }
+
+        db.child("reservations").push(reservation)
+
+    except Exception:
+        app.logger.exception("약속 신청 처리 중 오류 발생")
+        flash("약속 신청 중 오류가 발생했어요.", "error")
+        return redirect(url_for("product_detail", name=name))
+
+    flash("약속을 신청했어요. 채팅방에서 판매자와 대화해 보세요.", "success")
+    return redirect(url_for("chat_room", room=room_id))
 
 
 @app.route("/product/<path:name>")
