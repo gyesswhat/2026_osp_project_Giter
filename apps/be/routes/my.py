@@ -143,7 +143,33 @@ def my_manage():
         if price is None or price <= 0:
             errors['price'] = '가격은 0보다 큰 정수로 입력해 주세요.'
 
-    # 검증 실패 시 입력값을 유지하여 다시 표시
+        # 거래 완료 처리 조건 확인
+    confirmed_reservations = []
+
+    if sale_status == 'done':
+
+        # 반드시 예약 중(hold)인 상품만 거래 완료로 변경 가능
+        if product.get('sale_status') != 'hold':
+            errors['sale_status'] = '예약 중인 상품만 거래 완료로 변경할 수 있어요.'
+
+        else:
+            all_reservations = db.child('reservations').get().val() or {}
+
+            for reservation_id, reservation in all_reservations.items():
+                if not isinstance(reservation, dict):
+                    continue
+
+                if (
+                    reservation.get('product_name') == name
+                    and reservation.get('seller') == user_id
+                    and reservation.get('state') == 'confirmed'
+                ):
+                    confirmed_reservations.append(reservation_id)
+
+            if not confirmed_reservations:
+                errors['sale_status'] = '수락된 약속이 있는 상품만 거래 완료로 변경할 수 있어요.'
+
+    # 검증 실패 시 입력값 유지
     if errors:
         product['sale_status'] = sale_status
         product['description'] = description
@@ -158,16 +184,23 @@ def my_manage():
             errors=errors
         ), 400
 
+    # 상품 정보 업데이트
     changes = {
         'sale_status': sale_status,
         'description': description
     }
 
-    # 일반 상품만 가격 수정
     if product.get('kind') == 'fixed':
         changes['price'] = price
 
     update_product(name, changes)
+
+    # 거래 완료 시 상품과 연결된 예약을 모두 done으로 변경
+    if sale_status == 'done':
+        for reservation_id in confirmed_reservations:
+            db.child('reservations').child(reservation_id).update({
+                'state': 'done'
+            })
 
     flash('수정했어요.')
     return redirect(url_for('my_index', tab='mine'))
@@ -197,9 +230,6 @@ def reservation_decide():
         abort(400)
 
     reservation = db.child("reservations").child(reservation_id).get().val()
-
-    print("예약 ID:", reservation_id)
-    print("조회된 예약 정보:", reservation)
 
     if not isinstance(reservation, dict):
         abort(404)
@@ -263,7 +293,6 @@ def reservation_decide():
             flash("예약을 거절했어요.", "success")
 
     except Exception as e:
-        print(f"[reservation_decide] 오류: {e}")
         flash("예약 상태 변경 중 오류가 발생했어요.", "error")
 
     return redirect(url_for("my_index", tab="deals"))
