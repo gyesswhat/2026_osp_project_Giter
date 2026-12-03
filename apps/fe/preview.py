@@ -560,18 +560,14 @@ PREVIEW_CHAT_MESSAGES = {
 PREVIEW_CHAT_REQUEST = {
     "kind": "system",
     "sender": None,
-    "title": "약속을 신청했어요",
-    "text": "구매자가 약속을 신청했어요.",
-    "detail": "ECC 앞 / 10.12 (월) 13:00",
+    "text": "구매자가 약속을 신청했어요. ECC 앞 / 10.12 (월) 13:00",
     "created_at": "",
 }
 
 PREVIEW_CHAT_ACCEPT = {
     "kind": "system",
     "sender": None,
-    "title": "약속이 확정됐어요",
-    "text": "판매자가 약속을 수락했어요.",
-    "detail": "ECC 앞 / 10.12 (월) 13:00",
+    "text": "판매자가 약속을 수락했어요. ECC 앞 / 10.12 (월) 13:00",
     "created_at": "",
 }
 
@@ -661,14 +657,14 @@ def chat_room():
                     reservation = None
             elif mode == "requested":
                 messages.append(PREVIEW_CHAT_REQUEST)
-                reservation = {"state": "pending"}
+                reservation = {"id": "reservation1","state": "pending"}
             elif mode == "accepted":
                 messages.extend([
                     PREVIEW_CHAT_REQUEST,
                     PREVIEW_CHAT_REPLY,
                     PREVIEW_CHAT_ACCEPT,
                 ])
-                reservation = {"state": "confirmed"}
+                reservation = {"id": "reservation1", "state": "confirmed"}
             
             if product:
                 product = dict(
@@ -676,8 +672,13 @@ def chat_room():
                     sale_status="hold" if mode == "accepted" else "sale"
                 )
     
-        if room["id"] == "room2" and mode == "requested":
-            reservation = {"state": "pending"}
+        if room["id"] == "room2":
+            if mode == "requested":
+                reservation = {"id": "reservation2", "state": "pending"}
+            elif mode == "accepted":
+                reservation = {"id": "reservation2", "state": "confirmed"}
+                if product:
+                    product = dict(product, sale_status="hold")
 
         messages.extend(
             sent_messages.get(room["id"], [])
@@ -871,9 +872,24 @@ def wanted_pick():
     return redirect(url_for("wanted_detail", id=request.form.get("wanted_id", "")))
 
 
-# 마이페이지 약속 탭의 수락·거절 폼이 url_for로 부르는 라우트. 미리보기에서는 저장하지 않고 마이페이지로 돌아간다
+# 약속 수락·거절 미리보기 라우트
 @app.route("/reservation/decide", methods=["POST"])
 def reservation_decide():
+    reservation_id = request.form.get("reservation_id")
+    decision = request.form.get("decision")
+
+    preview_rooms = {
+        "reservation1": "room1",
+        "reservation2": "room2",
+    }
+
+    if reservation_id in preview_rooms and decision == "accepted":
+        return redirect(url_for(
+            "chat_room",
+            room_id=preview_rooms[reservation_id],
+            mode="accepted"
+        ))
+
     flash("미리보기에서는 약속 수락·거절이 저장되지 않습니다.")
     return redirect(url_for("my_index", tab="deals"))
 

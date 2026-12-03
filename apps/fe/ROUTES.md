@@ -184,17 +184,23 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 ### `chat_room` `/chat`
 - 로그인 필요. 비로그인이면 `auth_login`으로 redirect
 - GET 쿼리: `room_id`(채팅방 ID)
-- POST: `room_id, text`(메시지 내용)
+- POST: `room_id, text`(메시지 내용, 최대 500자)
 - 전송 후 `chat_room`으로 redirect하여 메시지 목록을 다시 표시합니다.
 - 템플릿에 넘길 값:
   - `rooms`: 로그인한 사용자의 채팅방 목록
   - `room`: 선택된 채팅방
   - `product`: 거래 상품 정보
   - `messages`: 메시지 목록
-  - `reservation`: 약속 정보(없으면 `None`)
-- 약속 신청·수락 버튼은 로그인한 사용자의 역할과 약속 상태에 따라 활성화합니다.
+  - `reservation`: 약속 정보(id, state 포함, 없으면 `None`)
+- 시스템 메시지는 `text` 필드를 사용합니다.
+- `created_at`, `last_at`은 BE에서 화면 표시용 문자열로 변환합니다.
+- 약속 신청은 상품 상세 페이지에서 진행합니다.
+- 채팅방에는 약속 수락 버튼만 표시합니다.
+- 약속 수락 버튼은 판매자이며 약속 상태가 `pending`인 경우 활성화합니다.
+- 약속 수락은 `reservation_decide`에 POST하며 `reservation_id`, `decision=accepted`를 전달합니다.
 - `mode`는 미리보기 전용 옵션입니다. `before`(신청 전), `requested`(수락 대기), `accepted`(확정 후)로 화면을 확인합니다.
-- 현재 메시지 전송은 미리보기 서버의 세션에만 반영합니다. 실제 DB 저장 및 약속 신청·수락 처리는 BE 연동 시 구현합니다.
+- 미리보기에서 메시지 전송은 세션에만 반영하며, 약속 수락은 화면 상태만 변경합니다.
+- 실제 DB 저장 및 약속 처리는 BE에서 담당합니다.
 
 ### `wanted_list` `/wanted`
 - 로그인하지 않아도 볼 수 있습니다.
