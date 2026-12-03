@@ -39,7 +39,7 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 | 구해요 글쓰기 | GET, POST | `/wanted/new` | `wanted_new` | `wanted/new.html` | 화면 |
 | 구해요 제안 보내기 | POST | `/wanted/offer` | `wanted_offer` | (없음, 상세로 redirect) | 처리 |
 | 구해요 제안 고르기 | POST | `/wanted/pick` | `wanted_pick` | (없음, 상세로 redirect) | 처리 |
-| 마이페이지 | GET | `/my` | `my_index` | `my/index.html` | 예정 |
+| 마이페이지 | GET | `/my` | `my_index` | `my/index.html` | 화면 |
 | 내 상품 관리 | GET, POST | `/my/manage` | `my_manage` | `my/manage.html` | 화면 |
 | 경매 상세 | GET | `/auction/detail/<path:name>` | `auction_detail` | `auction/detail.html` | 화면 |
 | 가격 제안 | POST | `/auction/bid` | `auction_bid` | (redirect) | BE 구현 |
@@ -106,7 +106,7 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 - 폼 action은 `url_for('my_manage', name=p.name)`입니다.
 - 미리보기에서는 POST로 전달된 변경 내용을 화면에 다시 표시합니다.
 - 실제 DB 저장 및 권한 검증은 BE에서 처리합니다.
-- 저장 성공 후 마이페이지의 내 상품 탭(`my_index`, `tab='product'`)으로 redirect합니다.
+- 저장 성공 후 마이페이지의 내 상품 탭(`my_index`, `tab='mine'`)으로 redirect합니다.
 ### `auction_detail` `/auction/detail/<path:name>`
 - 경매 상품이 아니거나 없는 상품이면 404
 - 템플릿에 넘길 값
