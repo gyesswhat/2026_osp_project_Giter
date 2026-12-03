@@ -220,6 +220,9 @@ def reservation_decide():
         flash("예약 정보를 불러올 수 없어요.", "error")
         return redirect(url_for("my_index", tab="deals"))
 
+     # 요청을 보낸 페이지 확인
+    return_to = request.form.get("return_to", "my")
+
     reservation_id = request.form.get("reservation_id")
     decision = request.form.get("decision")
 
@@ -236,6 +239,25 @@ def reservation_decide():
 
     if reservation.get("seller") != user_id:
         abort(403)
+
+    # 채팅방 ID 조회
+    room_id = None
+
+    if return_to == "chat":
+        all_rooms = db.child("chat_rooms").get().val() or {}
+
+        for rid, room_data in all_rooms.items():
+            if (
+                isinstance(room_data, dict)
+                and room_data.get("product_name") == reservation.get("product_name")
+                and room_data.get("seller") == reservation.get("seller")
+                and room_data.get("buyer") == reservation.get("buyer")
+            ):
+                room_id = rid
+                break
+
+        if room_id is None:
+            abort(404)
 
     current_state = reservation.get("state")
     product_name = reservation.get("product_name")
@@ -278,6 +300,9 @@ def reservation_decide():
                         })
 
             flash("예약을 수락했어요.", "success")
+
+            if return_to == "chat":
+                return redirect(url_for("chat_room", room=room_id))
 
         # 예약 거절
         elif decision == "rejected":

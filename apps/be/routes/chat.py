@@ -261,11 +261,11 @@ def chat_room():
             buyer=user_id,
         )
 
-        return redirect(url_for("chat_room", room=room_id))
+        return redirect(url_for("chat_room", room_id=room_id))
 
     rooms = get_user_chat_rooms(user_id)
 
-    room_id = (request.args.get("room") or "").strip()
+    room_id = (request.args.get("room_id") or "").strip()
 
     if not room_id:
         if rooms:
@@ -274,7 +274,7 @@ def chat_room():
             return render_template(
                 "chat/room.html",
                 rooms=[],
-                room=None,
+                room_id=None,
                 messages=[],
                 product=None,
                 reservation=None,
