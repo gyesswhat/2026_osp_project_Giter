@@ -111,16 +111,20 @@
   </div>
 
   {# 약속 잡기: 판매자가 열어 둔 장소·시간 칩에서 하나씩 고른다 #}
-  {% if sale != 'done' %}
+  {% if sale != 'done' and not mine %}
     <form id="reserveForm" class="panel mt-10 p-5 sm:p-7" method="post" action="{{ url_for('product_reserve') }}">
       <input type="hidden" name="name" value="{{ p.name }}">
       <h2 class="text-xl font-extrabold tracking-tight">약속 잡기</h2>
-      <p class="mt-1 text-sm text-muted">판매자가 열어 둔 장소와 시간 중에서 고르면 채팅 없이도 약속을 신청할 수 있어요.</p>
-
+      {% if places and slots %}
+        <p class="mt-1 text-sm text-muted">판매자가 열어 둔 장소와 시간 중에서 고르면 채팅 없이도 약속을 신청할 수 있어요.</p>
+      {% else %}
+        <p class="mt-1 text-sm text-muted">약속을 신청하면 판매자가 수락한 뒤 채팅에서 시간을 정할 수 있어요.</p>
+      {% endif %}
+      
       <div class="mt-5 grid gap-6 md:grid-cols-2">
         <div>
           <p id="placeLabel" class="label">장소</p>
-          {% if places %}
+          {% if places and slots %}
             <div id="cg-place" class="flex flex-wrap gap-2" role="group" aria-labelledby="placeLabel"
                  data-chip-group data-name="place" data-multiple="false" data-required="false">
               {% for pl in places %}
@@ -130,6 +134,12 @@
                 </button>
               {% endfor %}
             </div>
+          {% elif places %}
+            <p class="text-[15px]">
+              {%- for pl in places -%}
+                <span class="font-bold">{{ pl.building }}</span>{% if pl.detail %}&nbsp;{{ pl.detail }}{% endif %}{% if not loop.last %}, {% endif %}
+              {%- endfor -%}
+            </p>
           {% else %}
             <p class="text-sm text-muted">열어 둔 장소가 없어요. 채팅으로 정해 주세요.</p>
           {% endif %}
@@ -156,7 +166,7 @@
           <p class="text-sm text-muted" aria-live="polite" data-reserve-msg>장소와 시간을 하나씩 골라 주세요.</p>
         {% else %}
           <button type="submit" class="btn-primary">약속 신청</button>
-          <p class="text-sm text-muted">신청하면 판매자가 수락한 뒤 채팅에서 장소와 시간을 정해요.</p>
+          <p class="text-sm text-muted">신청하면 판매자가 수락한 뒤 채팅에서 시간을 정해요.</p>
         {% endif %}
       </div>
     </form>
