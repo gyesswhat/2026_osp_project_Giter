@@ -25,8 +25,8 @@
   로그인하지 않았으면 BE(product_like, review_new)가 로그인 화면으로 보낸다.
   판매자 본인에게는 찜·리뷰 쓰기 버튼을 숨긴다. (BE도 본인 상품의 찜·리뷰를 막는다)
 
-  약속 신청 폼은 POST url_for('product_reserve')로 name(상품명), place(장소 칩 값 = places 순번),
-  slot(시간 칩 값 = slots 순번)을 보낸다. 처리 후에는 이 화면으로 redirect하고 flash로 결과를 알린다. (ROUTES.md)
+  약속 신청 폼은 POST url_for('product_reserve')로 name(상품명), place(선택, 장소 칩 값 = places 순번),
+  slot(선택, 시간 칩 값 = slots 순번)을 보낸다. 열어 둔 장소·시간이 없으면 name만 보낸다. 처리 후에는 이 화면으로 redirect하고 flash로 결과를 알린다. (ROUTES.md)
   장소·시간 칩은 common.js의 칩 그룹 동작(data-chip-group)을 그대로 쓴다. 굵은 건물명을 넣으려고 매크로 대신 직접 그렸다.
 #}
 {% extends "base.html" %}
@@ -155,8 +155,8 @@
           <button type="submit" class="btn-primary" disabled data-reserve-button>약속 신청</button>
           <p class="text-sm text-muted" aria-live="polite" data-reserve-msg>장소와 시간을 하나씩 골라 주세요.</p>
         {% else %}
-          {{ button('채팅으로 약속 정하기', variant='outline', href=url_for('chat_room')) }}
-          <p class="text-sm text-muted">판매자가 열어 둔 장소나 시간이 없어서 바로 신청할 수 없어요.</p>
+          <button type="submit" class="btn-primary">약속 신청</button>
+          <p class="text-sm text-muted">신청하면 판매자가 수락한 뒤 채팅에서 장소와 시간을 정해요.</p>
         {% endif %}
       </div>
     </form>
