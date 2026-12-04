@@ -90,7 +90,8 @@ POST 폼으로 sale_status, price, description을 전달한다.
             error=errs.sale_status
             ) }}
 
-            <p id="manageStatusHint" class="help break-keep" aria-live="polite">
+            {# 판매 상태 오류가 있으면 오류 문구와 겹치지 않도록 힌트를 숨긴다. #}
+            <p id="manageStatusHint" class="help break-keep" aria-live="polite"{{ ' hidden' if errs.sale_status }}>
                 {% if p.sale_status == 'hold' %}
                 약속이 잡힌 상태예요. 새 신청은 받지 않아요.
                 {% elif p.sale_status == 'done' %}
@@ -164,6 +165,7 @@ POST 폼으로 sale_status, price, description을 전달한다.
     statusGroup.addEventListener('chipchange', (event) => {
         const status = event.detail.values[0];
         statusHint.textContent = statusHints[status];
+        statusHint.hidden = false;
     });
 </script>
 {% endblock %}
