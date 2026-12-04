@@ -94,7 +94,7 @@
       {% endif %}
 
       <div class="mt-6 flex flex-wrap gap-2">
-        {{ button('판매자와 채팅', href=url_for('chat_room')) }}
+        {{ button('판매자와 채팅', href=url_for('chat_room', product=p.name)) }}
         {% if not mine %}
           {# display: contents로 폼 상자를 없애 버튼이 같은 줄에 나란히 놓이게 한다 #}
           <form method="post" action="{{ url_for('product_like') }}" class="contents">
