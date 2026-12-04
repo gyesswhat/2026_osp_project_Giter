@@ -1,6 +1,6 @@
 """상품 라우트 확인 (더미 데이터 경로)
 
-실행: (apps/be에서) python test_product.py
+실행: (apps/be에서) python -m pytest test_product.py
 Firebase에 쓰지 않도록 db를 None으로 바꾸고, 사진은 임시 폴더에 저장한다.
 """
 
@@ -12,12 +12,10 @@ from dummy import PREVIEW_PRODUCTS
 # 헤더의 url_for가 찾는 라우트를 모두 등록한다 (app.py와 같은 import)
 from routes import auction, auth, chat, my, product, review, wanted  # noqa: F401
 
-product.db = None
-product.UPLOAD_DIR = tempfile.mkdtemp()
 client = app.test_client()
 
 
-def check_list():
+def check_list(monkeypatch):
     # 더미 6개 중 done 1개를 제외한다
     assert 'num text-ink">5<' in client.get("/").get_data(as_text=True)
     page = client.get("/?sale_status=hold").get_data(as_text=True)
@@ -27,13 +25,12 @@ def check_list():
     assert "전기 주전자" not in client.get("/?q=주전자").get_data(as_text=True)
 
     # 한 페이지 2개로 줄여 5개를 3페이지로 나눈다. 범위를 벗어난 page는 마지막 페이지를 보여 준다
-    product.PAGE_SIZE = 2
+    monkeypatch.setattr(product, "PAGE_SIZE", 2)
     page = client.get("/?page=2").get_data(as_text=True)
     assert "이화 과잠" in page and "로지텍" in page and "냉장고" not in page
     page = client.get("/?page=99").get_data(as_text=True)
     assert "냉장고" in page and "이화 과잠" not in page
     assert "컴퓨터구조" in client.get("/?page=abc").get_data(as_text=True)
-    product.PAGE_SIZE = 8
 
 
 def register(**fields):
@@ -76,7 +73,9 @@ def check_detail():
     assert client.get("/product/없는 상품").status_code == 404
 
 
-check_list()
-check_new()
-check_detail()
-print("ok")
+def test_product(monkeypatch):
+    monkeypatch.setattr(product, "db", None)
+    monkeypatch.setattr(product, "UPLOAD_DIR", tempfile.mkdtemp())
+    check_list(monkeypatch)
+    check_new()
+    check_detail()
