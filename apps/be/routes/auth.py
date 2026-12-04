@@ -10,6 +10,13 @@ from core import app, db
 
 load_dotenv()
 
+# 메일 인증 유효 시간
+# CODE_VALID_MINUTES: 코드 발급부터 코드 확인까지 (expires_at)
+# SIGNUP_VALID_MINUTES: 인증 완료부터 가입 제출까지 (signup_expires_at)
+CODE_VALID_MINUTES = 5
+SIGNUP_VALID_MINUTES = 30
+
+
 def get_user(user_id):
     return db.child("users").child(user_id).get().val()
 
@@ -101,7 +108,7 @@ def validate_signup(user_id, password, password_confirm, email, verification):
         or not verification.get("verified")
         or verification.get("email") != email
         or datetime.now(timezone.utc).timestamp()
-            >= verification.get("expires_at", 0)
+            >= verification.get("signup_expires_at", 0)
     ):
         errors["auth_code"] = "이화인 메일 인증을 완료해 주세요."
 
@@ -131,7 +138,7 @@ def send_verification_email(email, code):
 
 인증 코드: {code}
 
-인증 코드는 발급 시점부터 5분 동안 유효합니다.
+인증 코드는 발급 시점부터 {CODE_VALID_MINUTES}분 동안 유효합니다.
 """)
 
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as smtp:
@@ -162,7 +169,7 @@ def auth_send_code():
         return "인증 메일 발송 중 오류가 발생했어요.", 500
 
     expires_at = (
-        datetime.now(timezone.utc) + timedelta(minutes=5)
+        datetime.now(timezone.utc) + timedelta(minutes=CODE_VALID_MINUTES)
     ).timestamp()
 
     # 세션에 인증 정보 저장
@@ -230,6 +237,10 @@ def auth_verify_code():
         return f"인증 코드가 일치하지 않아요. 남은 시도 횟수: {remaining}회", 400
 
     verification["verified"] = True
+    # validate_signup은 expires_at 대신 이 값으로 검사한다.
+    verification["signup_expires_at"] = (
+        datetime.now(timezone.utc) + timedelta(minutes=SIGNUP_VALID_MINUTES)
+    ).timestamp()
     session["email_verification"] = verification
 
     return "메일 인증이 완료되었어요.", 200
