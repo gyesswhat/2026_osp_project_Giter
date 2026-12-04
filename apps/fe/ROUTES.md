@@ -83,7 +83,8 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 - 방식·가격·기간 오류는 `errors['kind']`, `errors['price']`, `errors['duration']`
 
 ### `product_reserve` `/product/reserve`
-- POST: `name`(상품명), `place`(장소 칩 순번), `slot`(시간 칩 순번)
+- POST: `name`(상품명), `place`(선택, 장소 칩 순번), `slot`(선택, 시간 칩 순번)
+- 열어 둔 장소·시간이 없으면 `name`만 보내며, 장소는 BE가 상품의 address를 저장하고, 시간은 판매자 수락 후 채팅에서 정합니다 (이슈 #83)
 - 처리 후 `product_detail`로 redirect + flash
 
 ### `product_like` `/product/like`
