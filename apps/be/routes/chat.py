@@ -207,7 +207,7 @@ def chat_room():
         # 메시지가 공백이거나 500자를 초과하면 저장하지 않음
         if not message_text or len(message_text) > 500:
             flash("메시지는 공백일 수 없으며 500자 이내로 입력해 주세요.", "error")
-            return redirect(url_for("chat_room", room=room_id))
+            return redirect(url_for("chat_room", room_id=room_id))
 
         room = db.child("chat_rooms").child(room_id).get().val()
 
@@ -234,7 +234,7 @@ def chat_room():
             "last_at": now,
         })
 
-        return redirect(url_for("chat_room", room=room_id))
+        return redirect(url_for("chat_room", room_id=room_id))
 
     # GET: 채팅방 목록 및 선택한 방 조회
     product_name = (request.args.get("name") or "").strip()
@@ -261,11 +261,31 @@ def chat_room():
             buyer=user_id,
         )
 
-        return redirect(url_for("chat_room", room=room_id))
+        return redirect(url_for("chat_room", room_id=room_id))
 
     rooms = get_user_chat_rooms(user_id)
 
-    room_id = (request.args.get("room") or "").strip()
+    # 판매자와 채팅 버튼으로 진입한 경우
+    product_name = (request.args.get("product") or "").strip()
+    
+    if product_name:
+        from routes.product import get_stored_product
+
+        product = get_stored_product(product_name)
+
+        if product is None:
+            abort(404)
+            
+        if product.get("seller") == user_id:
+            flash("본인의 상품에는 채팅을 시작할 수 없어요.", "error")
+            
+            return redirect(url_for("product_detail", name=product_name))
+        
+        room_id = get_or_create_product_chat_room(product_name, product["seller"], user_id)
+        
+        return redirect(url_for("chat_room", room_id=room_id))
+
+    room_id = (request.args.get("room_id") or "").strip()
 
     if not room_id:
         if rooms:
@@ -274,7 +294,7 @@ def chat_room():
             return render_template(
                 "chat/room.html",
                 rooms=[],
-                room=None,
+                room_id=None,
                 messages=[],
                 product=None,
                 reservation=None,

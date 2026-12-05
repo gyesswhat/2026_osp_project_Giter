@@ -156,7 +156,7 @@ def product_reserve():
                 and reservation.get("state") == "pending"
             ):
                 flash("이미 약속 신청한 상품이에요. 기존 채팅방으로 이동합니다.", "info")
-                return redirect(url_for("chat_room", room=room_id))
+                return redirect(url_for("chat_room", room_id=room_id))
 
         # 예약 저장
         reservation = {
@@ -180,7 +180,7 @@ def product_reserve():
         return redirect(url_for("product_detail", name=name))
 
     flash("약속을 신청했어요. 채팅방에서 판매자와 대화해 보세요.", "success")
-    return redirect(url_for("chat_room", room=room_id))
+    return redirect(url_for("chat_room", room_id=room_id))
 
 
 @app.route("/product/<path:name>")
