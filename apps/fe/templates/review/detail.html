@@ -4,7 +4,7 @@
 {% block title %}리뷰 상세 | BoughtIT{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-6xl px-4 py-12">
+<div>
   <article class="mx-auto max-w-2xl">
 
     <!-- 별점 -->
@@ -32,7 +32,7 @@
       </span>
 
       <span class="min-w-0 flex-1">
-        <span class="block truncate font-semibold text-ink">
+        <span class="line-clamp-2 break-keep font-semibold text-ink">
           {{ review.product_name }}
         </span>
         <span class="num block text-sm text-muted">

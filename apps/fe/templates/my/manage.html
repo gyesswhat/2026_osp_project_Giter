@@ -62,7 +62,7 @@ POST 폼으로 sale_status, price, description을 전달한다.
             </span>
 
             <span class="min-w-0 flex-1">
-                <span class="block truncate font-semibold">
+                <span class="line-clamp-2 break-keep font-semibold">
                     {{ p.name }}
                 </span>
                 <span class="text-sm text-muted">
@@ -74,7 +74,7 @@ POST 폼으로 sale_status, price, description을 전달한다.
             '상품 페이지 보기',
             variant='quiet',
             href=url_for('product_detail', name=p.name),
-            class='shrink-0'
+            class='shrink-0 px-2 sm:px-4'
             ) }}
 
         </div>
