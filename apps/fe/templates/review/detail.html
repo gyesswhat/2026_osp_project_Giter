@@ -8,8 +8,10 @@
   <article class="mx-auto max-w-2xl">
 
     <!-- 별점 -->
-    <p class="text-xl tracking-wide text-brandink" aria-label="별점 5점 만점에 {{ review.rating }}점">
-      ★★★★★
+    {#- 리뷰 목록과 같은 방식으로 채운 별 + 빈 별. 범위를 벗어난 값이 와도 별 5개를 넘지 않게 0~5로 자른다 #}
+    {%- set stars = [[review.rating | int(0), 0] | max, 5] | min %}
+    <p class="text-xl tracking-wide text-brandink" aria-label="별점 5점 만점에 {{ stars }}점">
+      {{ '★' * stars }}{{ '☆' * (5 - stars) }}
     </p>
 
     <!-- 리뷰 제목 -->
