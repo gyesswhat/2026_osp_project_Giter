@@ -12,8 +12,11 @@
     </a>
 
     <p class="mt-6 mb-2 text-sm text-muted">
+      {% if session.get('id') == product.seller %}
       내 물건 · 제안 마감
-    </p>
+      {% else %}
+      제안 마감
+      {% endif %} </p>
 
     <h1 class="page-title">
       {{ product.name }}
