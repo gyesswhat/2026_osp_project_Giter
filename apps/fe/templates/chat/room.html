@@ -112,6 +112,7 @@
             <div class="chat-action-buttons">
                 <form method="post" action="{{ url_for('reservation_decide') }}">
                     <input type="hidden" name="reservation_id" value="{{ reservation.id if reservation else '' }}">
+                    <input type="hidden" name="return_to" value="chat">
 
                     {{ button('약속 수락',
                     type='submit',
@@ -210,5 +211,14 @@
     if (chatMessages) {
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
+
+    // 채팅 자동 갱신
+    const chatInput = document.querySelector('.chat-compose input[name="text"]');
+
+    setInterval(() => {
+        if (!chatInput || (chatInput.value.trim() === '' && document.activeElement !== chatInput)) {
+            location.reload();
+        }
+    }, 5000);
 </script>
 {% endblock %}

@@ -198,7 +198,8 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 - 약속 신청은 상품 상세 페이지에서 진행합니다.
 - 채팅방에는 약속 수락 버튼만 표시합니다.
 - 약속 수락 버튼은 판매자이며 약속 상태가 `pending`인 경우 활성화합니다.
-- 약속 수락은 `reservation_decide`에 POST하며 `reservation_id`, `decision=accepted`를 전달합니다.
+- 약속 수락은 `reservation_decide`에 POST하며 `reservation_id`, `decision=accepted`, `return_to=chat`을 전달합니다. 수락 후 해당 채팅방으로 돌아옵니다.
+- 채팅 화면은 메시지 입력칸이 비어 있고 입력 중이 아닐 때 5초마다 자동 갱신합니다.
 - `mode`는 미리보기 전용 옵션입니다. `before`(신청 전), `requested`(수락 대기), `accepted`(확정 후)로 화면을 확인합니다.
 - 미리보기에서 메시지 전송은 세션에만 반영하며, 약속 수락은 화면 상태만 변경합니다.
 - 실제 DB 저장 및 약속 처리는 BE에서 담당합니다.
