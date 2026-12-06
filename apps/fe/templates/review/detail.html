@@ -4,12 +4,14 @@
 {% block title %}리뷰 상세 | BoughtIT{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-6xl px-4 py-12">
+<div>
   <article class="mx-auto max-w-2xl">
 
     <!-- 별점 -->
-    <p class="text-xl tracking-wide text-brandink" aria-label="별점 5점 만점에 {{ review.rating }}점">
-      ★★★★★
+    {#- 리뷰 목록과 같은 방식으로 채운 별 + 빈 별. 범위를 벗어난 값이 와도 별 5개를 넘지 않게 0~5로 자른다 #}
+    {%- set stars = [[review.rating | int(0), 0] | max, 5] | min %}
+    <p class="text-xl tracking-wide text-brandink" aria-label="별점 5점 만점에 {{ stars }}점">
+      {{ '★' * stars }}{{ '☆' * (5 - stars) }}
     </p>
 
     <!-- 리뷰 제목 -->
@@ -32,7 +34,7 @@
       </span>
 
       <span class="min-w-0 flex-1">
-        <span class="block truncate font-semibold text-ink">
+        <span class="line-clamp-2 break-keep font-semibold text-ink">
           {{ review.product_name }}
         </span>
         <span class="num block text-sm text-muted">

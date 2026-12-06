@@ -38,7 +38,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 :focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
-h1, h2, h3 { text-wrap: balance; }
+/* 한글 제목이 단어 중간(예: 설/명)에서 꺾이지 않게 한다. 긴 영문·숫자는 넘치지 않도록 끊는다 */
+h1, h2, h3 { text-wrap: balance; word-break: keep-all; overflow-wrap: break-word; }
 [hidden]:not([hidden="until-found" i]) { display: none !important; }
 
 /* 가격, 날짜, 번호: 글꼴은 Pretendard, 숫자 폭만 고정 */
