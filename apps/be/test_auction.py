@@ -1,6 +1,6 @@
 """경매 라우트 확인 (더미 데이터 경로)
 
-실행: (apps/be에서) python test_auction.py
+실행: (apps/be에서) python -m pytest test_auction.py
 Firebase에 쓰지 않도록 db를 None으로 바꾸고, 사진은 임시 폴더에 저장한다.
 auction/detail.html 없이도 실행할 수 있도록 render_template을 바꿔 템플릿에 넘기는 값만 확인한다.
 """
@@ -14,9 +14,6 @@ from dummy import PREVIEW_AUCTIONS, PREVIEW_BIDS, PREVIEW_PRODUCTS, find_product
 # 헤더의 url_for가 찾는 라우트를 모두 등록한다 (app.py와 같은 import)
 from routes import auction, auth, chat, my, product, review, wanted  # noqa: F401
 
-product.db = None
-auction.db = None
-product.UPLOAD_DIR = tempfile.mkdtemp()
 client = app.test_client()
 
 NAME = "맥북 에어 M2"
@@ -27,9 +24,6 @@ def fake_render(template, **context):
     rendered.clear()
     rendered.update(context, template=template)
     return "ok"
-
-
-auction.render_template = fake_render
 
 
 def login(user_id):
@@ -67,20 +61,20 @@ def reopen(**fields):
     return client.post("/auction/reopen", data={"name": NAME, **fields})
 
 
-def check_new():
+def check_new(monkeypatch):
     login("seller")
     count = len(PREVIEW_PRODUCTS)
     # 오류 dict만 확인한다. 목록 화면 확인(check_closed)에서 실제 템플릿을 쓰도록 끝나면 되돌린다
-    real_render, product.render_template = product.render_template, fake_render
-    for fields, error_field in [
-        ({"kind": "auction"}, "kind"),
-        ({"duration": "2"}, "duration"),
-        ({"duration": ""}, "duration"),
-        ({"kind": "fixed"}, "price"),  # fixed이면 duration을 무시하고 가격을 검사한다
-    ]:
-        assert register(**fields).status_code == 400, fields
-        assert list(rendered["errors"]) == [error_field], fields
-    product.render_template = real_render
+    with monkeypatch.context() as render_patch:
+        render_patch.setattr(product, "render_template", fake_render)
+        for fields, error_field in [
+            ({"kind": "auction"}, "kind"),
+            ({"duration": "2"}, "duration"),
+            ({"duration": ""}, "duration"),
+            ({"kind": "fixed"}, "price"),  # fixed이면 duration을 무시하고 가격을 검사한다
+        ]:
+            assert register(**fields).status_code == 400, fields
+            assert list(rendered["errors"]) == [error_field], fields
     assert len(PREVIEW_PRODUCTS) == count and NAME not in PREVIEW_AUCTIONS
 
     # bid이면 price를 보내도 무시한다
@@ -247,12 +241,16 @@ def check_reopen():
     assert client.get("/auction/end/" + NAME).status_code == 404  # 고정가 상품
 
 
-check_new()
-check_bid()
-check_detail()
-check_closed()
-check_end()
-check_decide()
-check_auto_reject()
-check_reopen()
-print("ok")
+def test_auction(monkeypatch):
+    monkeypatch.setattr(product, "db", None)
+    monkeypatch.setattr(auction, "db", None)
+    monkeypatch.setattr(product, "UPLOAD_DIR", tempfile.mkdtemp())
+    monkeypatch.setattr(auction, "render_template", fake_render)
+    check_new(monkeypatch)
+    check_bid()
+    check_detail()
+    check_closed()
+    check_end()
+    check_decide()
+    check_auto_reject()
+    check_reopen()
