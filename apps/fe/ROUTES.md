@@ -84,8 +84,8 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 
 ### `product_reserve` `/product/reserve`
 - POST: `name`(상품명), `place`(선택, 장소 칩 순번), `slot`(선택, 시간 칩 순번)
-- 열어 둔 장소·시간이 없으면 `name`만 보내며, 장소는 BE가 상품의 address를 저장하고, 시간은 판매자 수락 후 채팅에서 정합니다 (이슈 #83)
-- 처리 후 `product_detail`로 redirect + flash
+- 상품 상세의 '문의 및 약속 잡기' 버튼으로 호출하며, 열어 둔 장소·시간이 없으면 `name`만 보내며, 장소는 BE가 상품의 address를 저장하고, 시간은 판매자 수락 후 채팅에서 정합니다 (이슈 #83)
+- 처리 후 해당 상품 채팅방(`chat_room`)으로 redirect + flash (이슈 #93)
 
 ### `product_like` `/product/like`
 - POST: `name`(상품명)
@@ -361,7 +361,7 @@ BE(`apps/be`)는 이 문서의 라우트 함수 이름과 경로를 그대로 �
 | --- | --- | --- |
 | 헤더 | 로고, 상품·구해요·리뷰·채팅·마이 탭, 상품 등록, 로그인, 로그아웃 | `product_list` `wanted_list` `review_list` `chat_room` `my_index` `product_new` `auth_login` `auth_logout` |
 | 상품 목록 | 상품 카드(고정가·경매·마감된 경매), 필터 폼, 페이지 번호 | `product_detail(name)` `auction_detail(name)` `auction_end(name)` `product_list` |
-| 상품 상세 | 판매자와 채팅, 찜(폼), 판매자 리뷰 보기, 리뷰 쓰기(판매자 본인 제외), 약속 신청 폼 | `chat_room` `product_like` `review_list(seller)` `review_new(name)` `product_reserve` |
+| 상품 상세 | 찜(폼), 판매자 리뷰 보기, 리뷰 쓰기(판매자 본인 제외), 문의 및 약속 잡기 폼 | `product_like` `review_list(seller)` `review_new(name)` `product_reserve` |
 | 상품 등록 | 폼, 취소 | `product_new` `product_list` |
 | 리뷰 목록 | 리뷰 쓰기, 리뷰 카드 | `review_new` `review_detail(name)` |
 | 리뷰 상세 | 리뷰 목록으로 | `review_list` |
