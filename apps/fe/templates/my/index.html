@@ -260,7 +260,9 @@
         <article class="slip min-w-0 px-5 pt-5" data-deal-card data-deal-id="{{ d_no }}" data-deal-state="{{ d.state }}"{{ ' hidden' if is_done }}>
           <p class="flex justify-between gap-3 text-xs text-muted">
             <span>{{ d_kind }}</span>
-            <span class="font-mono">{{ d_no }}</span>
+            {% if d.created_at is defined and d.created_at %}
+              <span class="font-mono">{{ d.created_at[5:10] | replace('-', '.') }} 신청</span>
+            {% endif %}
           </p>
           <h2 class="mt-1.5 text-lg font-extrabold leading-snug tracking-tight">
             <a href="{{ d_href }}" class="hover:text-brandink">{{ d_title }}</a>
