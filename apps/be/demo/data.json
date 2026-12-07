@@ -249,5 +249,19 @@
       },
       "offers": []
     }
+  ],
+  "reservations": [
+    {
+      "product_name": "이화여대 과잠 M 사이즈 세탁 완료",
+      "buyer": "kimewha07",
+      "state": "confirmed",
+      "days_ago": 3,
+      "decided_days_ago": 2,
+      "messages": [
+        {"kind": "user", "sender": "kimewha07", "text": "과잠 아직 판매하시나요? 학생문화관에서 받고 싶어요.", "days_ago": 3},
+        {"kind": "system", "sender": null, "text": "판매자가 약속을 수락했어요.", "days_ago": 2},
+        {"kind": "user", "sender": "apple_ewha", "text": "네, 학생문화관 1층에서 뵐게요.", "days_ago": 1.9}
+      ]
+    }
   ]
 }

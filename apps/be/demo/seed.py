@@ -1,7 +1,7 @@
 """demo.seed: DB를 demo/data.json의 데모 상태로 초기화한다.
 
 실행: (apps/be에서) python demo/seed.py
-순서: 백업, 삭제 확인(yes), 8개 노드 삭제, data.json 저장, 사진 복사
+순서: 백업, 삭제 확인(yes), 11개 노드 삭제, data.json 저장, 사진 복사
 """
 
 import json
@@ -20,6 +20,7 @@ sys.path.insert(0, BE_DIR)
 from core import db  # noqa: E402
 from routes.auction import save_bid  # noqa: E402
 from routes.auth import hash_password, insert_user  # noqa: E402
+from routes.chat import get_or_create_product_chat_room  # noqa: E402
 from routes.product import (  # noqa: E402
     UPLOAD_DIR,
     get_auction,
@@ -97,6 +98,7 @@ def seed(data):
     seed_likes(data["likes"], now)
     seed_reviews(data, now)
     seed_wanted(data["wanted"], now)
+    seed_reservations(data, now)
 
 
 def seed_users(users):
@@ -149,17 +151,19 @@ def seed_likes(likes, now):
 
 
 def seed_reviews(data, now):
-    sellers = get_sellers(data)
+    products = get_products(data)
     for item in data["reviews"]:
         created_at = get_stored_time(now, item["days_ago"])
-        review = make_review(item, sellers[item["product_name"]], created_at)
+        # reviews.seller는 products.seller를 복사한다 (schema.dbml reviews)
+        seller = products[item["product_name"]]["seller"]
+        review = make_review(item, seller, created_at)
         save_review(review)
 
 
-def get_sellers(data):
-    """상품명에서 판매자를 찾는 dict. reviews.seller는 products.seller를 복사한다 (schema.dbml reviews)"""
+def get_products(data):
+    """상품명에서 data.json의 상품 필드를 찾는 dict"""
     fields = [item["product"] for item in data["products"] + data["auctions"]]
-    return {product["name"]: product["seller"] for product in fields}
+    return {product["name"]: product for product in fields}
 
 
 def make_review(item, seller, created_at):
@@ -211,6 +215,53 @@ def seed_offers(wanted_id, offers, now):
             "created_at": created_at,
         }
         save_offer(wanted_id, stored)
+
+
+def seed_reservations(data, now):
+    products = get_products(data)
+    for item in data["reservations"]:
+        product = products[item["product_name"]]
+        created_at = get_stored_time(now, item["days_ago"])
+        decided_at = get_stored_time(now, item["decided_days_ago"])
+        # product_reserve와 같은 순서로 채팅방을 먼저 만들고 약속을 저장한다
+        room_id = get_or_create_product_chat_room(product["name"], product["seller"], item["buyer"], created_at)
+        reservation = make_reservation(item, product, created_at, decided_at)
+        db.child("reservations").push(reservation)
+        seed_messages(room_id, item["messages"], now)
+
+
+def make_reservation(item, product, created_at, decided_at):
+    """product_reserve가 저장하는 필드에 reservation_decide가 수락할 때 바꾸는 state, decided_at을 더한다."""
+    return {
+        "product_name": product["name"],
+        "seller": product["seller"],
+        "buyer": item["buyer"],
+        "source": "reserve",
+        "place": product["address"],
+        "meet_at": None,
+        "price": product["price"],
+        "state": item["state"],
+        "created_at": created_at,
+        "decided_at": decided_at,
+    }
+
+
+def seed_messages(room_id, messages, now):
+    """chat_room과 reservation_decide가 저장하는 경로와 값으로 메시지를 저장한다.
+
+    chat_room처럼 user 메시지만 chat_rooms.last_message, last_at을 갱신한다.
+    """
+    for message in messages:
+        created_at = get_stored_time(now, message["days_ago"])
+        stored = {
+            "kind": message["kind"],
+            "sender": message["sender"],
+            "text": message["text"],
+            "created_at": created_at,
+        }
+        db.child("chat_messages").child(room_id).push(stored)
+        if message["kind"] == "user":
+            db.child("chat_rooms").child(room_id).update({"last_message": message["text"], "last_at": created_at})
 
 
 def get_stored_time(now, days_ago):
