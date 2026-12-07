@@ -226,13 +226,7 @@ def chat_room():
             "created_at": now,
         }
 
-        db.child("chat_messages").child(room_id).push(message)
-
-        # 채팅방 마지막 메시지 정보 갱신
-        db.child("chat_rooms").child(room_id).update({
-            "last_message": message_text,
-            "last_at": now,
-        })
+        save_message(room_id, message)
 
         return redirect(url_for("chat_room", room_id=room_id))
 
@@ -361,3 +355,12 @@ def chat_room():
         reservation=reservation,
         mode=None,
     )
+
+
+def save_message(room_id, message):
+    """메시지를 저장하고 채팅방 목록에 보여 줄 last_message, last_at을 갱신한다."""
+    db.child("chat_messages").child(room_id).push(message)
+    db.child("chat_rooms").child(room_id).update({
+        "last_message": message["text"],
+        "last_at": message["created_at"],
+    })
