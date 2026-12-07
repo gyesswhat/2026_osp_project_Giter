@@ -252,6 +252,19 @@ def check_review_new_requires_login():
     assert review_new_post().headers["Location"] == "/login"
 
 
+def check_review_new_product_photo():
+    fake_db = FakeDb()
+    review.db = fake_db
+    product.db = fake_db
+    seed_product(fake_db, seller="owner", img_path="ipad.jpg")
+    seed_product(fake_db, name="사진 없는 상품", seller="owner")
+    login("tester")
+    with_photo = review_new_get(name="아이패드 1/2").get_data(as_text=True)
+    assert "/static/uploads/ipad.jpg" in with_photo
+    without_photo = review_new_get(name="사진 없는 상품").get_data(as_text=True)
+    assert "이미지 없음" in without_photo
+
+
 def check_review_new_missing_fields():
     fake_db = FakeDb()
     review.db = fake_db
@@ -401,6 +414,7 @@ def test_review_new():
     # 이 테스트만의 깨끗한 업로드 폴더로 다시 잡아 둔다.
     product.UPLOAD_DIR = tempfile.mkdtemp()
     check_review_new_requires_login()
+    check_review_new_product_photo()
     check_review_new_missing_fields()
     check_review_new_missing_product()
     check_review_new_rating_out_of_range()
