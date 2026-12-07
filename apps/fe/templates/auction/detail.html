@@ -40,7 +40,7 @@
             </p>
           </div>
 
-          <div class="text-right">
+          <div class="sm:text-right">
             <p class="text-sm text-muted">마감까지</p>
             <p id="remainingTime" class="num text-[22px] leading-none text-stamp" data-end-at="{{ auction.end_at }}">
               계산 중...
@@ -137,7 +137,7 @@
 
     <ol id="bidList" class="mt-4 divide-y divide-dashed divide-line">
       {% for bid in bids %}
-        <li class="flex flex-wrap items-center gap-3 py-3">
+        <li class="flex items-center gap-3 py-3">
           <span class="w-6 num text-sm text-muted">
             {{ loop.index }}
           </span>
@@ -146,11 +146,11 @@
             {{ bid.bidder }}
           </span>
 
-          <span class="font-mono text-xs text-muted">
+          <span class="whitespace-nowrap font-mono text-xs text-muted">
             {{ bid.date }}
           </span>
 
-          <span class="min-w-4 flex-1 self-center border-b border-dotted border-muted" aria-hidden="true"></span>
+          <span class="min-w-0 flex-1 self-center border-b border-dotted border-muted" aria-hidden="true"></span>
 
           {# 금액과 최고 태그는 한 묶음으로 둔다. 375px에서 태그만 다음 줄로 떨어지지 않게 #}
           <span class="flex shrink-0 items-center gap-2 whitespace-nowrap">
