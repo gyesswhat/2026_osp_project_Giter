@@ -88,9 +88,9 @@
     const place = picked('place');
     const slot = picked('slot');
     btn.disabled = sent || !(place && slot);
-    btn.textContent = sent ? '약속 신청됨' : '약속 신청';
+    btn.textContent = sent ? '문의 및 약속 신청됨' : '문의 및 약속 잡기';
     msg.textContent = sent ? '약속을 신청했어요. 판매자가 수락하면 마이의 약속 탭에 확정으로 표시돼요.'
-      : place && slot ? `${place.dataset.text}, ${slot.dataset.text}에 만나요.`
+      : place && slot ? `${place.dataset.text}, ${slot.dataset.text}에 만나요. 버튼을 누르면 채팅방으로 이동해요.`
       : '장소와 시간을 하나씩 골라 주세요.';
   }
 

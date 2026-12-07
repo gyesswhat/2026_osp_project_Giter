@@ -84,8 +84,8 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 
 ### `product_reserve` `/product/reserve`
 - POST: `name`(상품명), `place`(선택, 장소 칩 순번), `slot`(선택, 시간 칩 순번)
-- 열어 둔 장소·시간이 없으면 `name`만 보내며, 장소는 BE가 상품의 address를 저장하고, 시간은 판매자 수락 후 채팅에서 정합니다 (이슈 #83)
-- 처리 후 `product_detail`로 redirect + flash
+- 상품 상세의 '문의 및 약속 잡기' 버튼으로 호출하며, 열어 둔 장소·시간이 없으면 `name`만 보내며, 장소는 BE가 상품의 address를 저장하고, 시간은 판매자 수락 후 채팅에서 정합니다 (이슈 #83)
+- 처리 후 해당 상품 채팅방(`chat_room`)으로 redirect + flash (이슈 #93)
 
 ### `product_like` `/product/like`
 - POST: `name`(상품명)
@@ -159,6 +159,8 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
   - `total_pages`: 전체 페이지 수
   - `seller`: 선택된 판매자 ID
   - `seller_info`: 판매자 필터 적용 시 `id`, `avg_rating`, `count` 포함
+- 각 리뷰 항목에는 아래 필드가 추가됩니다.
+  - `product_img_path`: 상품 이미지 파일명(`static/uploads/` 아래). 상품이 없거나 이미지가 없으면 `''`
 - FE는 `reviews`를 반복하여 카드를 표시하고, `review_detail`로 연결합니다.
 - 리뷰가 없으면 빈 화면 안내를 표시하고, `page`와 `total_pages`로 페이지네이션을 구성합니다.
 
@@ -185,17 +187,24 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
 ### `chat_room` `/chat`
 - 로그인 필요. 비로그인이면 `auth_login`으로 redirect
 - GET 쿼리: `room_id`(채팅방 ID)
-- POST: `room_id, text`(메시지 내용)
+- POST: `room_id, text`(메시지 내용, 최대 500자)
 - 전송 후 `chat_room`으로 redirect하여 메시지 목록을 다시 표시합니다.
 - 템플릿에 넘길 값:
   - `rooms`: 로그인한 사용자의 채팅방 목록
   - `room`: 선택된 채팅방
   - `product`: 거래 상품 정보
   - `messages`: 메시지 목록
-  - `reservation`: 약속 정보(없으면 `None`)
-- 약속 신청·수락 버튼은 로그인한 사용자의 역할과 약속 상태에 따라 활성화합니다.
+  - `reservation`: 약속 정보(id, state 포함, 없으면 `None`)
+- 시스템 메시지는 `text` 필드를 사용합니다.
+- `created_at`, `last_at`은 BE에서 화면 표시용 문자열로 변환합니다.
+- 약속 신청은 상품 상세 페이지에서 진행합니다.
+- 채팅방에는 약속 수락 버튼만 표시합니다.
+- 약속 수락 버튼은 판매자이며 약속 상태가 `pending`인 경우 활성화합니다.
+- 약속 수락은 `reservation_decide`에 POST하며 `reservation_id`, `decision=accepted`, `return_to=chat`을 전달합니다. 수락 후 해당 채팅방으로 돌아옵니다.
+- 채팅 화면은 메시지 입력칸이 비어 있고 입력 중이 아닐 때 5초마다 자동 갱신합니다.
 - `mode`는 미리보기 전용 옵션입니다. `before`(신청 전), `requested`(수락 대기), `accepted`(확정 후)로 화면을 확인합니다.
-- 현재 메시지 전송은 미리보기 서버의 세션에만 반영합니다. 실제 DB 저장 및 약속 신청·수락 처리는 BE 연동 시 구현합니다.
+- 미리보기에서 메시지 전송은 세션에만 반영하며, 약속 수락은 화면 상태만 변경합니다.
+- 실제 DB 저장 및 약속 처리는 BE에서 담당합니다.
 
 ### `wanted_list` `/wanted`
 - 로그인하지 않아도 볼 수 있습니다.
@@ -361,7 +370,7 @@ BE(`apps/be`)는 이 문서의 라우트 함수 이름과 경로를 그대로 �
 | --- | --- | --- |
 | 헤더 | 로고, 상품·구해요·리뷰·채팅·마이 탭, 상품 등록, 로그인, 로그아웃 | `product_list` `wanted_list` `review_list` `chat_room` `my_index` `product_new` `auth_login` `auth_logout` |
 | 상품 목록 | 상품 카드(고정가·경매·마감된 경매), 필터 폼, 페이지 번호 | `product_detail(name)` `auction_detail(name)` `auction_end(name)` `product_list` |
-| 상품 상세 | 판매자와 채팅, 찜(폼), 판매자 리뷰 보기, 리뷰 쓰기(판매자 본인 제외), 약속 신청 폼 | `chat_room` `product_like` `review_list(seller)` `review_new(name)` `product_reserve` |
+| 상품 상세 | 찜(폼), 판매자 리뷰 보기, 리뷰 쓰기(판매자 본인 제외), 문의 및 약속 잡기 폼 | `product_like` `review_list(seller)` `review_new(name)` `product_reserve` |
 | 상품 등록 | 폼, 취소 | `product_new` `product_list` |
 | 리뷰 목록 | 리뷰 쓰기, 리뷰 카드 | `review_new` `review_detail(name)` |
 | 리뷰 상세 | 리뷰 목록으로 | `review_list` |
