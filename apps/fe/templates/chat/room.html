@@ -110,11 +110,16 @@
             </div>
 
             <div class="chat-action-buttons">
-                {{ button('약속 신청', disabled=(room.buyer != login_id or (reservation and reservation.state !=
-                'rejected'))) }}
-                {{ button('약속 수락', disabled=(not reservation or reservation.state != 'pending' or
-                room.seller !=
-                login_id)) }}
+                <form method="post" action="{{ url_for('reservation_decide') }}">
+                    <input type="hidden" name="reservation_id" value="{{ reservation.id if reservation else '' }}">
+                    <input type="hidden" name="return_to" value="chat">
+
+                    {{ button('약속 수락',
+                    type='submit',
+                    attrs={'name': 'decision', 'value': 'accepted'},
+                    disabled=(not reservation or reservation.state != 'pending'
+                    or room.seller != login_id)) }}
+                </form>
             </div>
         </div>
 
@@ -129,22 +134,9 @@
 
                 <div class="chat-system-card slip">
 
-                    {% if message.title %}
-                    <p class="chat-system-title">
-                        {{ message.title }}
-                    </p>
-                    {% endif %}
-
                     <p class="chat-system-text">
                         {{ message.text }}
                     </p>
-
-                    {% if message.detail %}
-                    <p class="chat-system-detail">
-                        {{ message.detail }}
-                    </p>
-                    {% endif %}
-
                 </div>
 
             </div>
@@ -186,7 +178,7 @@
             {% endif %}
 
             <input class="field chat-input" type="text" name="text" placeholder="메시지를 입력하세요" aria-label="메시지"
-                autocomplete="off" required>
+                autocomplete="off" maxlength="500" required>
 
             {{ button('보내기', type='submit', class='shrink-0') }}
 
@@ -214,6 +206,17 @@
 
     if (chatMessages) {
         chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // 채팅 자동 갱신
+    const chatInput = document.querySelector('.chat-compose input[name="text"]');
+
+    if (chatInput) {
+        setInterval(() => {
+            if (chatInput.value.trim() === '' && document.activeElement !== chatInput) {
+                location.reload();
+            }
+        }, 5000);
     }
 </script>
 {% endblock %}
