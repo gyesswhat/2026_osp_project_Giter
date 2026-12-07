@@ -74,6 +74,7 @@ def test_accept_saves_confirmed_reservation(fake_db):
     assert (room["seller"], room["buyer"]) == ("seller", "buyer_b")
     [messages] = fake_db.store["chat_messages"].values()
     assert [message["kind"] for message in messages.values()] == ["system"]
+    assert room["last_message"] == "판매자가 경매 제안을 수락했어요."
 
     # 저장한 약속으로 판매자가 거래 완료를 처리할 수 있다 (my_manage)
     response = client.post("/my/manage?name=" + NAME, data={"sale_status": "done", "description": "설명"})

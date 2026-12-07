@@ -10,7 +10,7 @@ from flask import abort, flash, redirect, render_template, request, session, url
 
 from core import app, db, to_int
 from dummy import PREVIEW_BIDS
-from routes.chat import get_or_create_product_chat_room
+from routes.chat import get_or_create_product_chat_room, save_message
 from routes.product import (
     get_auction,
     get_stored_product,
@@ -276,7 +276,7 @@ def save_auction_reservation(product, auction):
     db.child("reservations").push(reservation)
     room_id = get_or_create_product_chat_room(name, seller, buyer, decided_at)
     message = {"kind": "system", "sender": None, "text": "판매자가 경매 제안을 수락했어요.", "created_at": decided_at}
-    db.child("chat_messages").child(room_id).push(message)
+    save_message(room_id, message)
 
 
 def save_decision(auction, decision):
