@@ -36,6 +36,7 @@ def my_index():
 
     # 약속 상품 조회
     all_reservations = db.child('reservations').get().val() or {}
+    all_rooms = db.child('chat_rooms').get().val() or {}
 
     sent_reservations = []
     received_reservations = []
@@ -45,6 +46,7 @@ def my_index():
             continue
 
         reservation['id'] = reservation_id
+        reservation['room_id'] = find_room_id(all_rooms, reservation)
 
         # 내가 구매자인 경우: 보낸 신청
         if reservation.get('buyer') == user_id:
@@ -240,17 +242,8 @@ def reservation_decide():
     if reservation.get("seller") != user_id:
         abort(403)
 
-    room_id = None
     all_rooms = db.child("chat_rooms").get().val() or {}
-    for rid, room_data in all_rooms.items():
-        if (
-            isinstance(room_data, dict)
-            and room_data.get("product_name") == reservation.get("product_name")
-            and room_data.get("seller") == reservation.get("seller")
-            and room_data.get("buyer") == reservation.get("buyer")
-        ):
-            room_id = rid
-            break
+    room_id = find_room_id(all_rooms, reservation)
 
     if return_to == "chat" and room_id is None:
         abort(404)
@@ -325,3 +318,16 @@ def reservation_decide():
         flash("예약 상태 변경 중 오류가 발생했어요.", "error")
 
     return redirect(url_for("my_index", tab="deals"))
+
+
+def find_room_id(rooms, reservation):
+    """약속과 상품, 판매자, 구매자가 같은 채팅방의 id를 반환한다. 없으면 None을 반환한다."""
+    for room_id, room in rooms.items():
+        if (
+            isinstance(room, dict)
+            and room.get("product_name") == reservation.get("product_name")
+            and room.get("seller") == reservation.get("seller")
+            and room.get("buyer") == reservation.get("buyer")
+        ):
+            return room_id
+    return None
