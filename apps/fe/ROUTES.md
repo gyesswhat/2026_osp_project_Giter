@@ -132,6 +132,7 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
   - `auction`(dict): `end_at`, `top_price`, `bid_count`, `duration_days`, `decision`(`pending` | `accepted` | `rejected`), `closed`(항상 `True`)
   - `bids`(목록, 금액이 높은 순): `bidder`, `price`, `date`. `auction_detail`과 같은 모양입니다. 판매자에게는 첫 번째(최고 제안자)의 `bidder`만 아이디 전체를 넘깁니다
   - `deadline`: 판매자가 결정할 수 있는 마지막 시각 (ISO 문자열, `end_at` + 48시간)
+  - `is_winner`: 로그인한 사용자가 최고 제안자인지 (bool)
 
 ### `auction_decide` `/auction/decide`
 - POST: `name`(상품명), `decision`(`accepted` 또는 `rejected`)

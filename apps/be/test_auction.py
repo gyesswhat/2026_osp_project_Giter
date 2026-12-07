@@ -157,6 +157,11 @@ def check_end():
     client.get("/auction/end/" + NAME)
     assert rendered["template"] == "auction/end.html"
     assert [b["bidder"] for b in rendered["bids"]] == ["bu***", "bu***"]  # 판매자가 아니면 모두 가린다
+    assert rendered["is_winner"] is False
+
+    login("buyer_b")
+    client.get("/auction/end/" + NAME)
+    assert rendered["is_winner"] is True  # 최고 제안자
 
     login("seller")
     client.get("/auction/end/" + NAME)
