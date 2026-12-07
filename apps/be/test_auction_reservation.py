@@ -76,6 +76,13 @@ def test_accept_saves_confirmed_reservation(fake_db):
     assert [message["kind"] for message in messages.values()] == ["system"]
     assert room["last_message"] == "판매자가 경매 제안을 수락했어요."
 
+    # 낙찰자의 채팅방은 price가 없는 경매 상품도 약속 가격으로 표시한다
+    login("buyer_b")
+    response = client.get("/chat")
+    assert response.status_code == 200
+    assert "30,000원" in response.get_data(as_text=True)
+    login("seller")
+
     # 저장한 약속으로 판매자가 거래 완료를 처리할 수 있다 (my_manage)
     response = client.post("/my/manage?name=" + NAME, data={"sale_status": "done", "description": "설명"})
     assert response.status_code == 302
