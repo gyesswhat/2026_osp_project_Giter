@@ -159,6 +159,8 @@ FE 템플릿이 `url_for`로 부르는 라우트 목록입니다. BE는 이 표�
   - `total_pages`: 전체 페이지 수
   - `seller`: 선택된 판매자 ID
   - `seller_info`: 판매자 필터 적용 시 `id`, `avg_rating`, `count` 포함
+- 각 리뷰 항목에는 아래 필드가 추가됩니다.
+  - `product_img_path`: 상품 이미지 파일명(`static/uploads/` 아래). 상품이 없거나 이미지가 없으면 `''`
 - FE는 `reviews`를 반복하여 카드를 표시하고, `review_detail`로 연결합니다.
 - 리뷰가 없으면 빈 화면 안내를 표시하고, `page`와 `total_pages`로 페이지네이션을 구성합니다.
 

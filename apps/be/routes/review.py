@@ -75,9 +75,11 @@ def review_list():
         avg_rating, count = seller_rating(seller, reviews=reviews)
         seller_info = {"id": seller, "avg_rating": avg_rating, "count": count}
 
+    page_reviews = [with_product_img(r) for r in reviews[(page - 1) * REVIEW_PAGE_SIZE : page * REVIEW_PAGE_SIZE]]
+
     return render_template(
         "review/list.html",
-        reviews=reviews[(page - 1) * REVIEW_PAGE_SIZE : page * REVIEW_PAGE_SIZE],
+        reviews=page_reviews,
         total=total,
         page=page,
         total_pages=total_pages,
@@ -106,6 +108,12 @@ def seller_rating(seller_id, reviews=None):
     if not ratings:
         return 0, 0
     return round(sum(ratings) / len(ratings), 1), len(ratings)
+
+
+def with_product_img(review):
+    """리뷰에 상품 이미지 경로(product_img_path)를 추가한다. 상품이 없거나 img_path가 없으면 ''이다."""
+    p = get_product(review.get("product_name", ""))
+    return {**review, "product_img_path": p.get("img_path", "") if p else ""}
 
 
 @app.route("/review/new", methods=["GET", "POST"])
