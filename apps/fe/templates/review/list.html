@@ -49,8 +49,13 @@
     {% for review in reviews %}
     <li class="flex flex-wrap items-center gap-4 border-b border-dashed border-line px-4 py-5 sm:flex-nowrap sm:px-5">
 
+      {% set product_src = url_for('static', filename='uploads/' ~ review.product_img_path) if review.product_img_path else none %}
       <span class="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-sm bg-gray-200 sm:h-24 sm:w-24">
+        {% if product_src %}
+        <img src="{{ product_src }}" alt="{{ review.product_name }}" class="h-full w-full object-cover rounded-sm">
+        {% else %}
         <span class="whitespace-nowrap text-xs text-muted">이미지 없음</span>
+        {% endif %}
       </span>
 
       <a href="{{ url_for('review_detail', name=review.product_name) }}" class="min-w-0 flex-1">

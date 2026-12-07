@@ -665,6 +665,36 @@ def check_review_list_db_none():
         assert templates[0][1]["reviews"] == []
 
 
+def check_review_list_product_img_path():
+    """review_list에서 각 리뷰에 상품 이미지 경로(product_img_path)를 전달한다."""
+    fake_db = FakeDb()
+    review.db = fake_db
+    product.db = fake_db
+    seed_product(fake_db, name="로지텍 키보드", seller="owner", img_path="kb.jpg")
+    seed_review(fake_db, product_name="로지텍 키보드")
+
+    with captured_templates() as templates:
+        response = client.get("/review")
+        assert response.status_code == 200
+        reviews_ctx = templates[0][1]["reviews"]
+        assert len(reviews_ctx) == 1
+        assert reviews_ctx[0]["product_img_path"] == "kb.jpg"
+
+
+def check_review_list_product_img_path_missing_product():
+    """상품이 없는 리뷰도 product_img_path를 ''으로 전달하고 오류 없이 렌더링한다."""
+    fake_db = FakeDb()
+    review.db = fake_db
+    product.db = fake_db
+    seed_review(fake_db, product_name="지워진 상품")
+
+    with captured_templates() as templates:
+        response = client.get("/review")
+        assert response.status_code == 200
+        reviews_ctx = templates[0][1]["reviews"]
+        assert reviews_ctx[0]["product_img_path"] == ""
+
+
 def test_review_list():
     check_review_list_empty()
     check_review_list_sorted_newest_first()
@@ -675,3 +705,5 @@ def test_review_list():
     check_seller_rating_standalone()
     check_review_list_reads_reviews_once()
     check_review_list_db_none()
+    check_review_list_product_img_path()
+    check_review_list_product_img_path_missing_product()
