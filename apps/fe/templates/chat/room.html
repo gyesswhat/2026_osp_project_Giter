@@ -66,8 +66,12 @@
         {# 상품 정보 #}
         <div class="chat-product">
 
-            <div class="chat-product-image ph" aria-hidden="true"></div>
-
+            <div class="chat-product-image ph overflow-hidden">
+                {% if product and product.get('img_path') %}
+                <img src="{{ url_for('static', filename='uploads/' ~ product.img_path) }}"
+                    alt="{{ room.product_name }} 사진" class="h-full w-full object-cover">
+                {% endif %}
+            </div>
             <div class="min-w-0 flex-1">
 
                 <p class="truncate font-bold">

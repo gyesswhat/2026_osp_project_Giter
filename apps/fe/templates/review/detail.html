@@ -28,9 +28,14 @@
     <!-- 거래 상품 정보 -->
     <a href="{{ url_for('product_detail', name=review.product_name) }}" class="panel mt-6 flex items-center gap-4 p-3">
 
-      <!-- 리뷰 사진 -->
-      <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-sm bg-gray-200">
+      <!-- 거래 상품 사진 -->
+      <span class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-gray-200">
+        {% if product and product.get('img_path') %}
+        <img src="{{ url_for('static', filename='uploads/' ~ product.img_path) }}" alt="{{ review.product_name }} 사진"
+          class="h-full w-full object-cover">
+        {% else %}
         <span class="text-[9px] whitespace-nowrap text-muted">이미지 없음</span>
+        {% endif %}
       </span>
 
       <span class="min-w-0 flex-1">
@@ -50,9 +55,12 @@
     </a>
 
     <!-- 리뷰 사진 -->
-    <div class="mt-6 flex aspect-[4/3] w-full items-center justify-center rounded bg-gray-200">
-      <span class="text-sm text-muted">이미지 없음</span>
+    {% if review.get('photo') %}
+    <div class="mt-6 flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded bg-gray-200">
+      <img src="{{ url_for('static', filename='uploads/' ~ review.photo) }}" alt="리뷰 첨부 사진"
+        class="h-full w-full object-contain">
     </div>
+    {% endif %}
 
     <!-- 리뷰 본문 -->
     <div class="mt-6 space-y-4 leading-7 text-ink">
