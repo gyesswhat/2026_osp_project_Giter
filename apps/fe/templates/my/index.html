@@ -295,7 +295,9 @@
               {% endif %}
             {% elif d.state == 'confirmed' %}
               <div class="flex items-center justify-between gap-3">
-                {{ button('채팅 열기', variant='outline', href=url_for('chat_room')) }}
+                {% if d.room_id %}
+                  {{ button('채팅 열기', variant='outline', href=url_for('chat_room', room_id=d.room_id)) }}
+                {% endif %}
                 <span class="stamp mr-2">약속 확정</span>
               </div>
             {% else %}
