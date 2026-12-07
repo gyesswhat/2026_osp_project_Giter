@@ -103,6 +103,7 @@ def auction_end(name):
         auction={**auction, "closed": True},
         bids=public_bids,
         deadline=deadline.isoformat(timespec="seconds"),
+        is_winner=len(bids) > 0 and bids[0]["bidder"] == user_id,
     )
 
 

@@ -107,6 +107,19 @@
     </div>
     {% endif %}
 
+    <!-- 최고 제안자의 대기 상태 -->
+    {% if auction.decision == 'pending' and is_winner %}
+    <div id="auctionWinner" class="tear mt-7 pt-6">
+      <p class="text-sm font-bold">
+        내 제안이 가장 높아요.
+      </p>
+
+      <p class="mt-1 text-sm text-muted">
+        판매자의 결정을 기다리고 있어요.
+      </p>
+    </div>
+    {% endif %}
+
     <!-- 수락 상태 -->
     {% if auction.decision == 'accepted' %}
     <div id="auctionAccepted" class="tear mt-7 pt-6">
@@ -123,6 +136,16 @@
       <div class="mt-4 flex flex-wrap gap-2">
         <a href="{{ url_for('my_index') }}" class="btn-outline">
           마이페이지로 이동
+        </a>
+      </div>
+      {% elif is_winner %}
+      <p class="mt-1 text-sm text-muted">
+        판매자가 내 제안을 수락했어요. 약속 탭에서 거래를 확인해 주세요.
+      </p>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href="{{ url_for('my_index', tab='deals') }}" class="btn-outline">
+          약속 탭으로 이동
         </a>
       </div>
       {% endif %}
