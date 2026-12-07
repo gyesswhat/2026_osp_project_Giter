@@ -13,11 +13,11 @@ python demo/seed.py
 
 1. 현재 DB 전체를 `demo/backup/<날짜시각>.json`으로 저장한다 (`backup/`은 git에 올리지 않는다).
 2. 삭제할 노드와 항목 수를 보여 주고 `yes` 입력을 받는다. 다른 입력이면 DB를 바꾸지 않고 종료한다.
-3. `users`, `products`, `auctions`, `bids`, `reviews`, `likes`, `wanted`, `offers` 노드를 삭제한다.
+3. `users`, `products`, `auctions`, `bids`, `reviews`, `likes`, `wanted`, `offers`, `reservations`, `chat_rooms`, `chat_messages` 노드를 삭제한다.
 4. `data.json`을 저장한다.
 5. `demo/photos/`의 파일을 `apps/fe/static/uploads/`로 복사한다.
 
-주의: 실행하면 팀 DB의 위 8개 노드가 삭제된다. 되돌리려면 1번의 백업 파일을 사용한다. 다른 노드는 건드리지 않는다.
+주의: 실행하면 팀 DB의 위 11개 노드가 삭제된다. 되돌리려면 1번의 백업 파일을 사용한다. 다른 노드는 건드리지 않는다.
 
 `pip install -r requirements.txt`와 `authentication/firebase_auth.json`이 준비되어 있어야 한다. 설정 파일이 없으면 `db`가 `None`이므로 안내만 출력하고 종료한다.
 

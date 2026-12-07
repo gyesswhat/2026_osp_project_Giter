@@ -32,8 +32,11 @@ from routes.review import save_review  # noqa: E402
 from routes.wanted import save_offer, save_wanted  # noqa: E402
 
 BACKUP_DIR = DEMO_DIR / "backup"
-# routes가 db.child("...")로 읽고 쓰는 노드 전체이다 (grep 'db.child' apps/be/routes, 2026-11-27)
-NODES = ("users", "products", "auctions", "bids", "reviews", "likes", "wanted", "offers")
+# routes가 db.child("...")로 읽고 쓰는 노드 전체이다 (grep 'db.child' apps/be/routes, 2026-12-07)
+NODES = (
+    "users", "products", "auctions", "bids", "reviews", "likes", "wanted", "offers",
+    "reservations", "chat_rooms", "chat_messages",
+)
 
 
 def main():
