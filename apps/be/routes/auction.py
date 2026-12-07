@@ -1,6 +1,6 @@
 """경매 라우트: auction_detail, auction_bid, auction_end, auction_decide, auction_reopen
 
-경매 정보(/auctions)는 routes/product.py의 저장소 함수로 읽고 쓴다. 이 파일은 제안(/bids)을 저장한다.
+경매 정보(/auctions)는 routes/product.py의 저장소 함수로 읽고 쓴다. 이 파일은 제안(/bids)과 수락한 경매의 약속(/reservations)을 저장한다.
 db가 None이면(Firebase 설정 파일 없음) dummy.PREVIEW_BIDS를 제안 저장소로 사용한다.
 """
 
@@ -10,6 +10,7 @@ from flask import abort, flash, redirect, render_template, request, session, url
 
 from core import app, db, to_int
 from dummy import PREVIEW_BIDS
+from routes.chat import get_or_create_product_chat_room, save_message
 from routes.product import (
     get_auction,
     get_stored_product,
@@ -129,9 +130,10 @@ def auction_decide():
         # accepted는 최고 제안자와 거래하는 결정이다 (schema.dbml auctions)
         flash("제안이 없는 경매는 수락할 수 없어요.", "error")
     elif decision == "accepted":
-        save_decision(auction, "accepted")
-        # 약속이 잡힌 상품의 판매 상태는 hold이다 (schema.dbml reservations). 약속 저장은 약속 신청(#41)에서 추가한다
+        decided = save_decision(auction, "accepted")
+        # 약속이 잡힌 상품의 판매 상태는 hold이다 (schema.dbml reservations)
         update_product(name, {"sale_status": "hold"})
+        save_auction_reservation(product, decided)
         flash("거래를 확정했어요.")
     else:
         save_decision(auction, "rejected")
@@ -245,6 +247,36 @@ def reject_if_overdue(auction):
 def decide_deadline(auction):
     """판매자가 결정할 수 있는 마지막 시각"""
     return datetime.fromisoformat(auction["end_at"]) + timedelta(hours=DECIDE_HOURS)
+
+
+def save_auction_reservation(product, auction):
+    """수락한 경매의 최고 제안자와 확정된 약속을 저장하고, 채팅방에 시스템 메시지를 저장한다.
+
+    source=auction인 약속은 생성할 때부터 confirmed이고, 장소와 시각은 채팅에서 정하므로 null이다 (schema.dbml reservations).
+    더미 데이터에는 약속과 채팅 저장소가 없으므로 db가 None이면 저장하지 않는다.
+    """
+    if db is None:
+        return
+    name = product["name"]
+    seller = product["seller"]
+    buyer = load_bids(name)[0]["bidder"]
+    decided_at = auction["decided_at"]
+    reservation = {
+        "product_name": name,
+        "seller": seller,
+        "buyer": buyer,
+        "source": "auction",
+        "place": None,
+        "meet_at": None,
+        "price": auction["top_price"],
+        "state": "confirmed",
+        "created_at": decided_at,
+        "decided_at": decided_at,
+    }
+    db.child("reservations").push(reservation)
+    room_id = get_or_create_product_chat_room(name, seller, buyer, decided_at)
+    message = {"kind": "system", "sender": None, "text": "판매자가 경매 제안을 수락했어요.", "created_at": decided_at}
+    save_message(room_id, message)
 
 
 def save_decision(auction, decision):

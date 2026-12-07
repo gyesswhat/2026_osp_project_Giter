@@ -78,9 +78,11 @@
                     {{ room.product_name or room.wanted_title or '구해요 거래' }}
                 </p>
 
-                {% if product %}
+                {# 경매 상품에는 price가 없으므로 약속 가격을 표시한다 #}
+                {% set price = product.price or (reservation and reservation.price) if product else none %}
+                {% if price %}
                 <p class="chat-product-price num">
-                    {{ "{:,}".format(product.price | int) }}원
+                    {{ "{:,}".format(price | int) }}원
                 </p>
                 {% endif %}
 
