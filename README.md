@@ -189,7 +189,7 @@ pytest
     <td align="center" width="150"><a href="https://github.com/dev-ldy03"><img src="https://github.com/dev-ldy03.png?size=300" width="120" alt="이다영" /><br /><b>이다영</b></a><br /><sub>FE, 발표</sub></td>
     <td align="center" width="150"><a href="https://github.com/pyprei"><img src="https://github.com/pyprei.png?size=300" width="120" alt="김채원" /><br /><b>김채원</b></a><br /><sub>FE, 발표</sub></td>
     <td align="center" width="150"><a href="https://github.com/jannie124"><img src="https://github.com/jannie124.png?size=300" width="120" alt="허제인" /><br /><b>허제인</b></a><br /><sub>FE</sub></td>
-    <td align="center" width="150"><a href="https://github.com/gyesswhat"><img src="https://github.com/gyesswhat.png?size=300" width="120" alt="김겨레" /><br /><b>김겨레</b></a><br /><sub>BE, 슬라이드</sub></td>
+    <td align="center" width="150"><a href="https://github.com/gyesswhat"><img src="https://github.com/gyesswhat.png?size=300" width="120" alt="김겨레" /><br /><b>김겨레</b></a><br /><sub>BE, DESIGN</sub></td>
     <td align="center" width="150"><a href="https://github.com/m00nsh"><img src="https://github.com/m00nsh.png?size=300" width="120" alt="문소현" /><br /><b>문소현</b></a><br /><sub>BE</sub></td>
     <td align="center" width="150"><a href="https://github.com/SoJeong5"><img src="https://github.com/SoJeong5.png?size=300" width="120" alt="오소정" /><br /><b>오소정</b></a><br /><sub>BE</sub></td>
   </tr>
