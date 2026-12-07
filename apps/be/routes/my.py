@@ -6,6 +6,7 @@ from core import app, db, to_int
 
 from datetime import datetime
 
+from routes.chat import save_message
 from routes.product import load_products, product_key, get_product, update_product
 from routes.wanted import load_wanted
 
@@ -298,7 +299,7 @@ def reservation_decide():
             flash("예약을 수락했어요.", "success")
 
             if room_id:
-                db.child("chat_messages").child(room_id).push({
+                save_message(room_id, {
                     "kind": "system",
                     "sender": None,
                     "text": "판매자가 약속을 수락했어요.",
