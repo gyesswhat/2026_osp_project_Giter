@@ -20,8 +20,12 @@
   <div class="grid gap-8 md:grid-cols-2 md:gap-12">
 
     {# 상품 이미지 #}
-    <div class="ph relative aspect-square max-w-full rounded text-[120px]">
-      <span class="center" aria-hidden="true">📱</span>
+    <div class="ph relative aspect-square max-w-full overflow-hidden rounded">
+      {% if product.img_path %}
+        <img src="{{ url_for('static', filename='uploads/' ~ product.img_path) }}" alt="{{ product.name }} 사진" class="h-full w-full object-cover">
+      {% else %}
+        <span class="center text-muted">이미지 없음</span>
+      {% endif %}
     </div>
 
     {# 상품 정보 #}
