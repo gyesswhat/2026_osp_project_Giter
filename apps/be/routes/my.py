@@ -295,6 +295,8 @@ def reservation_decide():
                             "decided_at": now
                         })
 
+            flash("예약을 수락했어요.", "success")
+
             if room_id:
                 db.child("chat_messages").child(room_id).push({
                     "kind": "system",
