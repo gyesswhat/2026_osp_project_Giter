@@ -134,13 +134,9 @@
 
                 <div class="chat-system-card slip">
 
-                    <div class="chat-system-card slip">
-
-                        <p class="chat-system-text">
-                            {{ message.text }}
-                        </p>
-
-                    </div>
+                    <p class="chat-system-text">
+                        {{ message.text }}
+                    </p>
                 </div>
 
             </div>
@@ -215,10 +211,12 @@
     // 채팅 자동 갱신
     const chatInput = document.querySelector('.chat-compose input[name="text"]');
 
-    setInterval(() => {
-        if (!chatInput || (chatInput.value.trim() === '' && document.activeElement !== chatInput)) {
-            location.reload();
-        }
-    }, 5000);
+    if (chatInput) {
+        setInterval(() => {
+            if (chatInput.value.trim() === '' && document.activeElement !== chatInput) {
+                location.reload();
+            }
+        }, 5000);
+    }
 </script>
 {% endblock %}
